@@ -355,6 +355,16 @@ async def main():
           E.sq=JSON.parse(salva); salvar(); verMiss(); return r; }""")
         ok(hq == {"grupos": 8, "total": 230, "prog": 2, "feito": 1, "tiana": True, "guia": True}, f"story/realm quests: 8 areas, tick in progress then done, shared with the character's own list, searchable ({hq})")
 
+        print("18. Items each quest asks for")
+        await pg.click('[data-v="miss"]'); await pg.wait_for_timeout(200)
+        it = await pg.evaluate("""()=>{ const r={bb:itensDe('Breaking Bones').filter(x=>x[0]==="Lion's Claw").map(x=>x[1]).join(), n:Object.keys(QITENS).length};
+          const d=document.querySelector('#v-miss details.hist'); d.open=true;
+          const b=document.querySelector('#v-miss .ver-itens[data-itens="The Royal Tools"]'); r.botao=!!b; b.click();
+          const tb=document.querySelector('#v-miss .ver-itens[data-itens="The Royal Tools"]').nextElementSibling;
+          r.linhas=tb&&tb.matches('table')?tb.querySelectorAll('tbody tr').length:0; r.img=tb?tb.querySelector('img').getAttribute('src').indexOf('dreamlightvalleywiki.com/Special:FilePath/')>0:false;
+          document.querySelector('#v-miss .ver-itens[data-itens="The Royal Tools"]').click(); itensAbertos.clear(); verMiss(); return r; }""")
+        ok(it == {"bb": "5", "n": 539, "botao": True, "linhas": 4, "img": True}, f"quests list the items they ask for, with quantity and a wiki picture ({it})")
+
         print("7. Size sanity")
         n = await pg.evaluate("()=>({guide:INDEX.length, chars:CHARS.length, recipes:INDEX.filter(i=>i.t==='recipe').length})")
         print("       ", n)
