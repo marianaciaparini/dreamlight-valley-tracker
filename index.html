@@ -214,6 +214,10 @@ select{font:inherit;font-size:12.5px;padding:6px 10px;border-radius:20px;
 .tab-ing .ti-foto img{width:36px;height:36px;object-fit:contain;display:block}
 .tab-ing .ti-val{text-align:right;white-space:nowrap}
 .ti-aviso{margin-top:4px;font-size:11.5px}
+.tab-ing img.ti-any{background:#e9e4ff;border-radius:50%;padding:4px;box-sizing:border-box}
+.tab-ing .ti-foto img+img{margin-top:3px}
+.g.trava{opacity:.6}
+.tag.nao-da{background:rgba(255,120,120,.16);color:#ffb8b8}
 #filtrosR .filtros{margin-bottom:8px}
 .rec-sel{align-items:center}
 #lista-rec > .g{margin-bottom:10px}
@@ -1396,17 +1400,18 @@ const FOTO_T={}, FOTO_ERR={}, PEDIR_FOTOS=new Set();
 function setorIng(n){ const m=/[A-Za-z]/.exec(n||''); return 'Ingredients '+(m?m[0].toUpperCase():'0'); }
 function pedirFotosPendentes(){ const l=[...PEDIR_FOTOS]; PEDIR_FOTOS.clear(); if(l.length) setTimeout(()=>l.forEach(pedeFotos),0); }
 const FOTOS={};
+function chaveCacheFoto(esp){ return 'my-valley-img-'+esp+(esp.indexOf('Ingredients')===0?'-v2':''); }
 async function pedeFotos(esp){
   if(!gsAtivo || !GS_URL || !GS_SENHA) return;
   if(FOTOS[esp]!==undefined){ const v=FOTOS[esp]; if(v===null || Object.keys(v).length || Date.now()-(FOTO_T[esp]||0)<120000) return; }
   FOTOS[esp]=null; delete FOTO_ERR[esp];
-  try{ const c=localStorage.getItem('my-valley-img-'+esp); if(c){ FOTOS[esp]=JSON.parse(c); redesenhaFotos(esp); return; } }catch(e){}
+  try{ const c=localStorage.getItem(chaveCacheFoto(esp)); if(c){ FOTOS[esp]=JSON.parse(c); redesenhaFotos(esp); return; } }catch(e){}
   try{
     const r=await fetch(GS_URL+'?senha='+encodeURIComponent(GS_SENHA)+'&img='+encodeURIComponent(esp),{cache:'no-store'});
     const d=await r.json();
     if(d&&d.erro) FOTO_ERR[esp]=d.erro==='senha'?'the script refused the password':'the script answered: '+d.erro;
     FOTOS[esp]=(d&&d.imgs)||{};
-    if(Object.keys(FOTOS[esp]).length){ try{ localStorage.setItem('my-valley-img-'+esp, JSON.stringify(FOTOS[esp])); }catch(e){} }
+    if(Object.keys(FOTOS[esp]).length){ try{ localStorage.setItem(chaveCacheFoto(esp), JSON.stringify(FOTOS[esp])); }catch(e){} }
   }catch(e){ FOTOS[esp]={}; FOTO_ERR[esp]='could not reach your script'; }
   FOTO_T[esp]=Date.now();
   redesenhaFotos(esp);
@@ -1470,20 +1475,67 @@ function ingComLinks(txt){
 /* tabela de ingredientes com foto (fotos vem do script da pessoa: arquivos "Ingredients <letra> - <nome>.png") */
 const ingAbertos=new Set();
 function chaveIng(n){ const k=n.toLowerCase(); return (VAL&&(VAL[k]!==undefined||ONDE[k]))?k:(ALIAS_ING[k]||k); }
+const ICONE_ANY={vegetable:'Vegetable',vegetables:'Vegetable',fruit:'Fruit',fruits:'Fruit',fish:'Fish',seafood:'Seafood',shellfish:'Seafood',
+  sweet:'Sweet',sweets:'Sweet',sweetener:'Sweet',sweeteners:'Sweet',grain:'Grain',grains:'Grain',dairy:'Dairy',protein:'Protein',meat:'Meat',
+  spice:'Spice',spices:'Spice',seasoning:'Spice',seasonings:'Spice'};
+function limpaNomeIng(n){ return String(n).replace(/\s+\u2014\s+.*$/,'').trim(); }
 function tabelaIng(txt){
   if(!VAL) prepLucro();
   const setores={};
-  const linhas=String(txt).split(' · ').map(seg=>{
-    const m=seg.match(/^(\d+\s+)?(.*?)(\s*\(.*\))?$/); const nome=(m[2]||'').trim(), qtd=(m[1]||'').trim(), pg=paginaIng(nome);
-    const k=chaveIng(nome), onde=ONDE[k]==='pantry'?"Chez Remy's pantry":(ONDE[k]||''), val=VAL[k];
-    let f='';
-    if(pg){ const st=setorIng(nome); (setores[st]=setores[st]||[]).push(nome); if(FOTOS[st]===undefined) PEDIR_FOTOS.add(st); f=(FOTOS[st]||{})[nome]; }
-    return `<tr><td class="ti-foto">${f?`<img src="${f}" alt="${esc(nome)}" loading="lazy">`:''}</td>
-      <td><b>${qtd?esc(qtd)+' × ':''}${pg?`<a class="ing-link" href="${wiki(pg)}" target="_blank" rel="noopener">${esc(nome)}</a>`:esc(nome)}</b>${m[3]?`<br><span class="nota">${esc(m[3].trim())}</span>`:''}</td>
-      <td class="nota">${esc(onde)}</td><td class="ti-val">${val?coin(val):''}</td></tr>`;
+  const foto=(nome,st)=>{ st=st||setorIng(nome); (setores[st]=setores[st]||[]).push(nome); if(FOTOS[st]===undefined) PEDIR_FOTOS.add(st); return (FOTOS[st]||{})[nome]; };
+  const img=(f,n,cls)=>f?`<img src="${f}" alt="${esc(n)}" loading="lazy"${cls?` class="${cls}"`:''}>`:'';
+  const ondeDe=k=>ONDE[k]==='pantry'?"Chez Remy's pantry":(ONDE[k]||'');
+  const linhas=String(txt).split(' \u00b7 ').map(seg=>{
+    const m=seg.match(/^(\d+\s+)?(.*?)(\s*\(.*\))?$/); const bruto=(m[2]||'').trim(), qtd=(m[1]||'').trim();
+    const nome=limpaNomeIng(bruto), extra=[bruto!==nome?bruto.slice(nome.length).replace(/^\s*\u2014\s*/,''):'', m[3]?m[3].trim():''].filter(Boolean).join(' ');
+    const q=qtd?esc(qtd)+' \u00d7 ':'', sub=extra?`<br><span class="nota">${esc(extra)}</span>`:'';
+    const a=nome.match(/^any\s+(.+)$/i);
+    if(a){
+      const cat=a[1].toLowerCase(), ic=ICONE_ANY[cat], b=CAT_ANY[cat]&&maisBarato(CAT_ANY[cat]);
+      const f=ic?foto('Any '+ic,'Ingredients A'):'';
+      return `<tr><td class="ti-foto">${img(f,nome,'ti-any')}</td><td><b>${q}${esc(nome)}</b>${sub}</td>
+        <td class="nota">any ${esc(cat)} works${b?' \u2014 cheapest: '+esc(b[0]):''}</td><td class="ti-val">${b?coin(b[1]):''}</td></tr>`;
+    }
+    const alts=nome.split(/\s+or\s+/i);
+    const d=alts.map(y=>{ const pg=paginaIng(y), k=chaveIng(y); return {y,pg,f:pg?foto(y):'',onde:ondeDe(k),val:VAL[k]}; });
+    const link=x=>x.pg?`<a class="ing-link" href="${wiki(x.pg)}" target="_blank" rel="noopener">${esc(x.y)}</a>`:esc(x.y);
+    const varios=d.length>1;
+    return `<tr><td class="ti-foto">${d.map(x=>img(x.f,x.y)).join('')}</td>
+      <td><b>${q}${d.map(link).join(' or ')}</b>${sub}</td>
+      <td class="nota">${d.map(x=>varios&&x.onde?esc(x.y)+': '+esc(x.onde):esc(x.onde)).filter(Boolean).join(' \u00b7 ')}</td>
+      <td class="ti-val">${d.map(x=>x.val?coin(x.val):'').filter(Boolean).join(' / ')}</td></tr>`;
   }).join('');
   return `<table class="tab-ing"><thead><tr><th></th><th>Ingredient</th><th>Where</th><th>Sells</th></tr></thead><tbody>${linhas}</tbody></table>`+avisoFotos(setores);
 }
+/* da para fazer a receita com os biomas abertos? true / false / null (nao sei) */
+const GRUPO_REG={'Eternity Isle':'Eternity Isle','Storybook Vale':'Storybook Vale','Honeyglow Woods':'Honeyglow Woods',
+  'Wishblossom Ranch':'Wishblossom Mountains','Wishblossom Mountains':'Wishblossom Mountains','Keepsake Sea':'Keepsake Sea'};
+function grupoAberto(g){ const G=AREAS.find(x=>x.g===g); return G?G.itens.some(a=>E.areas[g+'|'+a.n]):null; }
+function areasFechadas(w){ return [...new Set(AREA_NOMES.filter(a=>w&&w.includes(a)).filter(a=>temArea(a)===false).map(a=>SUB_AREA[a]||a))]; }
+function statusIng(nome){
+  nome=limpaNomeIng(nome);
+  if(/^any\s/i.test(nome)) return {pode:null,faltam:[]};
+  let r=false; const faltam=[];
+  for(const y of nome.split(/\s+or\s+/i)){
+    const k=chaveIng(y), c=consegue(ONDE[k]?k:y);
+    if(c===true) return {pode:true,faltam:[]};
+    if(c===null) r=null; else faltam.push(...areasFechadas(ONDE[k]));
+  }
+  return {pode:r,faltam:r===false?faltam:[]};
+}
+function statusReceita(i){
+  const g=GRUPO_REG[bioDe(i)];
+  if(g&&grupoAberto(g)===false) return {pode:false,faltam:[g]};
+  let pode=true; const faltam=[];
+  String(i.ing||'').split(' \u00b7 ').forEach(seg=>{
+    const nome=seg.replace(/^\d+\s+/,'').replace(/\s*\(.*\)$/,'').trim(); if(!nome) return;
+    const st=statusIng(nome);
+    if(st.pode===false){ pode=false; faltam.push(...st.faltam); }
+    else if(st.pode===null&&pode===true) pode=null;
+  });
+  return {pode,faltam:[...new Set(faltam)]};
+}
+
 /* diz em que pé estão as fotos da tabela: carregando, erro, ou quais não existem na pasta */
 function avisoFotos(setores){
   if(!gsAtivo || !GS_URL || !GS_SENHA) return '';
@@ -1860,6 +1912,7 @@ function montarIndice(){
   prepLucro();
   INDEX.forEach(i=>{ if(i.t==='recipe'&&i.val&&i.val.sell&&!VAL[i.n.toLowerCase()]){ VAL[i.n.toLowerCase()]=i.val.sell; ONDE[i.n.toLowerCase()]='pantry'; } });
   INDEX.forEach(i=>{ if(i.t==='recipe'&&i.val&&i.val.sell){ i.lucro=lucroDe(i.ing,i.val.sell); if(i.lucro) i.s+=' profit'; } });
+  INDEX.forEach(i=>{ if(i.t==='recipe'||i.t==='questrec') i.faz=statusReceita(i); });
   CHARS.forEach(c=>c.q.forEach(q=>INDEX.push({    t:'quest',n:q,sub:'Friendship quest · '+c.n,link:wiki(q),
     meta:[['Character',c.n],['Franchise',c.f]],
     s:(q+' '+c.n+' '+c.f+' quest').toLowerCase()
@@ -1890,7 +1943,7 @@ function verGuia(){
   const q=termoG.trim().toLowerCase();
   const lucros=tipoG==='profit', energia=tipoG==='energy';
   let r=INDEX.filter(i=>(tipoG==='all'||i.t===tipoG||(lucros&&i.lucro)||(energia&&i.t==='recipe'&&i.val&&i.val.energy))&&(!q||i.s.includes(q)));
-  if((lucros||energia)&&E.ui.soFazer) r=r.filter(i=>!i.lucro||i.lucro.pode!==false);
+  if((lucros||energia)&&E.ui.soFazer) r=r.filter(i=>!i.faz||i.faz.pode!==false);
   if(!q&&tipoG==='all'){
     el.innerHTML=`<p class="nota" style="margin-bottom:14px">Type anything above — a fish, a seed, a dish, an ingredient, a biome or a quest name. Or pick a category.</p>
     <div class="caixa"><div class="numeros">
@@ -1922,12 +1975,12 @@ function verGuia(){
   ligaVerIng('#lista-guia',verGuia);
   ligaSoFazer();
 }
-function cartao(i){ return `<div class="g">
-    <div class="g-topo"><b>${esc(i.n)}</b><span class="tag ${i.t}">${esc(i.sub)}</span></div>
+function cartao(i){ const trava=i.faz&&i.faz.pode===false; return `<div class="g${trava?' trava':''}">
+    <div class="g-topo"><b>${esc(i.n)}</b><span class="tag ${i.t}">${esc(i.sub)}</span>${trava?`<span class="tag nao-da">Can't make yet${i.faz.faltam.length?' — needs '+esc(i.faz.faltam.slice(0,3).join(', ')):''}</span>`:''}</div>
     ${i.ing?`<div class="g-ing">${i.t==='recipe'||i.t==='questrec'?ingComLinks(i.ing):esc(i.ing)}</div>`:''}
     ${(i.t==='recipe'||i.t==='questrec')&&i.ing?`<button class="ver-ing" data-ing="${esc(i.n)}" aria-expanded="${ingAbertos.has(i.n)}">${ingAbertos.has(i.n)?'Hide':'Show'} ingredients</button>${ingAbertos.has(i.n)?tabelaIng(i.ing):''}`:''}
     <div class="g-meta">${i.meta.filter(m=>m[1]).map(m=>`${m[0]}: <em>${esc(m[1])}</em>`).join(' &nbsp;·&nbsp; ')}</div>
-    ${i.lucro?`<div class="g-meta">${textoLucro(i.lucro)}${i.lucro.pode===false?' <span class="tag">needs a biome you have not opened</span>':i.lucro.pode===null?' <span class="tag">cannot check every ingredient against your map</span>':''}</div>`:''}
+    ${i.lucro?`<div class="g-meta">${textoLucro(i.lucro)}${i.lucro.pode===false||(i.faz&&i.faz.pode===false)?'':i.lucro.pode===null?' <span class="tag">cannot check every ingredient against your map</span>':''}</div>`:''}
     ${i.link?`<div class="g-meta"><a href="${i.link}" target="_blank" rel="noopener">open on the wiki</a></div>`:''}
   </div>`; }
 function ligaVerIng(onde,redesenha){
@@ -1956,7 +2009,7 @@ function verReceitas(){
     </div>`;
   const q=RF.q.trim().toLowerCase();
   let r=todas.filter(i=>(RF.curso==='all'||cursoDe(i)===RF.curso)&&(!RF.est||(i.val&&i.val.stars)===RF.est)&&(RF.bio==='all'||bioDe(i)===RF.bio)&&(!q||i.s.includes(q)));
-  if(E.ui.soFazer) r=r.filter(i=>!i.lucro||i.lucro.pode!==false);
+  if(E.ui.soFazer) r=r.filter(i=>!i.faz||i.faz.pode!==false);
   const v=(i,k)=>(i.val&&i.val[k])||0;
   if(RF.ord==='energy') r.sort((a,b)=>v(b,'energy')-v(a,'energy')||a.n.localeCompare(b.n));
   else if(RF.ord==='sell') r.sort((a,b)=>v(b,'sell')-v(a,'sell')||a.n.localeCompare(b.n));

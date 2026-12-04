@@ -283,7 +283,7 @@ async def main():
         ok(lk == ["Lettuce", "Corn", "Tomato", "Bell_Pepper", "Onion"], f"Ranch Salad: each ingredient links to its wiki page (got {lk})")
         al = await pg.evaluate("()=>[ingComLinks('2 Almond · Any vegetable · Argossian Feta'), paginaIng('Shovelbird Egg')]")
         ok('Almonds"' in al[0] and al[0].count('<a ')==1 and al[1]=='Shovel Bird Eggs', f"wiki names that differ are mapped; generic and unknown ones get no link ({al})")
-        await pg.evaluate("()=>{ window.limpaFotosIng=()=>{ Object.keys(FOTOS).filter(k=>k.indexOf('Ingredients')===0).forEach(k=>{ delete FOTOS[k]; delete FOTO_T[k]; delete FOTO_ERR[k]; localStorage.removeItem('my-valley-img-'+k); }); }; }")
+        await pg.evaluate("()=>{ window.limpaFotosIng=()=>{ Object.keys(FOTOS).filter(k=>k.indexOf('Ingredients')===0).forEach(k=>{ delete FOTOS[k]; delete FOTO_T[k]; delete FOTO_ERR[k]; localStorage.removeItem('my-valley-img-'+k); localStorage.removeItem(chaveCacheFoto(k)); }); }; }")
         tab = await pg.evaluate("""async()=>{ const velho=window.fetch; const png='data:image/png;base64,iVBORw0KGgo=';
           window.fetch=async u=>({json:async()=>String(u).includes('img=Ingredients')?{ok:true,imgs:{Lettuce:png,Onion:png}}:{ok:true,payload:''}});
           gsAtivo=true; GS_URL='https://script.google.com/macros/s/x/exec'; GS_SENHA='t'; limpaFotosIng();
@@ -303,7 +303,7 @@ async def main():
         rc = await pg.evaluate("""()=>{ const tot=()=>parseInt(document.querySelector('#lista-rec > .nota').textContent);
           const all=tot(), cards=document.querySelectorAll('#lista-rec .g').length;
           document.querySelector('#filtrosR [data-curso="Dessert"]').click(); document.querySelector('#filtrosR [data-est="3"]').click();
-          const tags=[...document.querySelectorAll('#lista-rec .g .g-topo .tag')].map(t=>t.textContent);
+          const tags=[...document.querySelectorAll('#lista-rec .g .g-topo .tag:not(.nao-da)')].map(t=>t.textContent);
           const ds=tags.length>0 && tags.every(t=>/^Dessert/.test(t));
           const st=INDEX.filter(i=>i.t==='recipe'&&i.val&&i.val.stars===3&&cursoDe(i)==='Dessert').length===tot();
           document.querySelector('#filtrosR [data-curso="all"]').click(); document.querySelector('#filtrosR [data-est="0"]').click();
@@ -332,6 +332,17 @@ async def main():
         ok(av == {"setor": "Ingredients W", "carregando": True, "pedidos": ["Ingredients B", "Ingredients C", "Ingredients L", "Ingredients O", "Ingredients T"], "senha": True, "falta": "Corn, Tomato, Bell Pepper, Onion"},
            f"pictures load by letter and the table says loading / wrong password / which are missing ({av})")
         await pg.fill("#buscaR", "")
+
+        print("16. Can I make it yet + 'any' and 'or' ingredients")
+        fz = await pg.evaluate("""()=>{ const salva=JSON.stringify(E.areas);
+          Object.keys(E.areas).forEach(k=>E.areas[k]=0); AREAS[0].itens.forEach(a=>E.areas['Dreamlight Valley|'+a.n]=1); montarIndice();
+          const st=n=>{ const i=INDEX.find(x=>x.t==='recipe'&&x.n===n); return i.faz.pode+':'+i.faz.faltam.join(','); };
+          const r={dal:st('101 Teeny Tiny Dalmatian Cupcakes'), hero:st('"My Hero" Cookie')};
+          const t=document.createElement('div'); t.innerHTML=tabelaIng('Wheat \u00b7 Cocoa Bean or Vanilla \u00b7 2 Any vegetable \u00b7 Truffle \u2014 Chapter 5');
+          const tr=[...t.querySelectorAll('tbody tr')];
+          r.or=tr[1].querySelectorAll('a.ing-link').length; r.any=/any vegetable works/.test(tr[2].textContent); r.trufa=/Truffle/.test(tr[3].querySelector('a')?tr[3].querySelector('a').textContent:'') && /Chapter 5/.test(tr[3].textContent);
+          E.areas=JSON.parse(salva); montarIndice(); return r; }""")
+        ok(fz == {"dal": "false:Wishblossom Mountains", "hero": "true:", "or": 2, "any": True, "trufa": True}, f"recipes from a closed area say so; 'or', 'any' and chapter-note rows fill in ({fz})")
 
         print("7. Size sanity")
         n = await pg.evaluate("()=>({guide:INDEX.length, chars:CHARS.length, recipes:INDEX.filter(i=>i.t==='recipe').length})")
