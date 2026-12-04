@@ -1135,7 +1135,7 @@ async function gsConectar(){
 const AREA_IMG={"Plaza": "5/5b/Plaza_Fast_Travel.jpg", "Peaceful Meadow": "3/38/Peaceful_Meadow_Fast_Travel.jpg", "Dazzle Beach": "c/cd/Dazzle_Beach_Fast_Travel.jpg", "Forest of Valor": "8/82/Forest_of_Valor_Fast_Travel.jpg", "Glade of Trust": "1/1c/Glade_of_Trust_Fast_Travel.jpg", "Sunlit Plateau": "3/36/Sunlit_Plateau_Fast_Travel.jpg", "Frosted Heights": "0/0c/Frosted_Heights_Fast_Travel.jpg", "Forgotten Lands": "b/b7/Forgotten_Lands_Fast_Travel.jpg", "Frozen": "e/e9/Frozen_Realm_Fast_Travel.jpg", "Moana": "2/29/Moana_Realm_Fast_Travel.jpg", "Ratatouille": "d/d8/Ratatouille_Realm_Fast_Travel.jpg", "WALL·E": "8/82/WALL-E_Realm_Fast_Travel.jpg", "Toy Story": "4/4e/Toy_Story_Realm_Fast_Travel.jpg", "The Lion King": "2/27/The_Lion_King_Realm_Fast_Travel.jpg", "Beauty and the Beast": "e/ed/Beauty_and_the_Beast_Realm_Fast_Travel.jpg", "Monsters, Inc.": "9/92/Monsters%2C_Inc._Realm_Fast_Travel.jpg", "Mulan": "b/bf/Mulan_Realm_Fast_Travel.jpg", "Aladdin": "6/6d/Aladdin_Realm_Fast_Travel.jpg", "Alice in Wonderland": "7/78/Alice_in_Wonderland_Realm_Fast_Travel.jpg", "Inside Out": "8/8a/Inside_Out_Realm_Fast_Travel.jpg", "Lady and the Tramp": "6/6f/Lady_and_the_Tramp_Realm_Fast_Travel.jpg", "Hercules": "9/95/Hercules_Realm_Fast_Travel.jpg", "Drowsybloom Acre": "8/85/Drowsybloom_Acre_Fast_Travel.jpg", "Gloommeadow": "5/5f/Gloommeadow_Fast_Travel.jpg", "Braveheart Grove": "4/48/Braveheart_Grove_Fast_Travel.jpg", "Nectar Apiary": "5/5d/Nectar_Apiary_Fast_Travel.jpg", "The Bind": "b/b9/The_Bind_Fast_Travel.jpg", "Ancient's Landing": "9/90/The_Docks_Fast_Travel.jpg", "Glittering Dunes": "d/d5/The_Borderlands_Fast_Travel.jpg", "Wild Tangle": "7/7b/The_Grasslands_Fast_Travel.jpg", "Wishing Alps": "a/a8/Wishing_Way_Fast_Travel.jpg", "Glamour Gulch": "9/97/Runway_River_Fast_Travel.jpg", "Pixie Acres": "6/63/Pixie_Flats_Fast_Travel.jpg", "Shipwreck Shores": "4/4a/Shipwreck_Shores_Screenshot.jpg", "Candy Cove": "f/fe/Candy_Cove_Screenshot.jpg", "Kingdom of Oublié": "6/65/Kingdom_of_Oubli%C3%A9_Screenshot.jpg", "The Library of Lore": "2/2b/The_Library_of_Lore_Fast_Travel.jpg", "The Elysian Fields": "c/c4/The_Elysian_Fields_Fast_Travel.jpg", "The Wild Woods": "6/68/The_Wild_Woods_Fast_Travel.jpg", "The Fiery Plains": "8/8a/The_Fiery_Plains_Fast_Travel.jpg", "The Statue's Shadow": "d/d7/The_Statue%27s_Shadow_Fast_Travel.jpg", "Teapot Falls": "6/66/Teapot_Falls_Fast_Travel.jpg", "The Fallen Fortress": "6/62/The_Fallen_Fortress_Fast_Travel.jpg", "Mount Olympus": "a/ab/Mount_Olympus_Fast_Travel.jpg", "The Beanstalk Marshes": "2/27/The_Beanstalk_Marshes_Fast_Travel.jpg"};
 function imgArea(n){ const p=AREA_IMG[n]; return p?'https://dreamlightvalleywiki.com/images/thumb/'+p+'/240px-'+p.split('/').pop():''; }
 const NOME_WIKI={'WALL\u00b7E':'WALL-E','Fairy Godmother':'The Fairy Godmother','Daisy Duck':'Daisy','Flynn Rider':'Flynn'};
-function fotoPers(c){ return iconeWiki(NOME_WIKI[c.n]||c.n).replace('width=48','width=80'); }
+function fotoPers(c){ return imgWiki(NOME_WIKI[c.n]||c.n,80,'p-foto'); }
 function verAreas(){
   const el=document.getElementById('v-areas');
   el.innerHTML=AREAS.map(g=>{
@@ -1221,7 +1221,7 @@ function verPers(){ verFiltros();
     if(!porRegiao && r!=='Dreamlight Valley') sub = r+' \u00b7 '+sub;
     h+=`<article class="p${ab?' aberto':''}" data-on="${p.on?1:0}">
       <div class="p-topo" data-id="${c.id}">
-        <img class="p-foto" src="${fotoPers(c)}" alt="" loading="lazy" referrerpolicy="no-referrer" onerror="this.style.visibility='hidden'">
+        ${fotoPers(c)}
         <div class="estrela">${p.on?p.lvl:''}</div>
         <div class="p-nome"><b>${esc(c.n)}</b><small>${esc(sub)}</small></div>
         ${sino}
@@ -1286,13 +1286,38 @@ function corpo(c,p){
 /* itens pedidos pelo quest: tabela com icone da propria wiki (nao fica guardado no aparelho) */
 const itensAbertos=new Set();
 function itensDe(q){ const t=QITENS[q]; return t?t.split('|').map(x=>{ const m=x.match(/^(.*?)(?:\*(\d+))?$/); return [m[1],m[2]?+m[2]:0]; }):[]; }
-function iconeWiki(n){ return 'https://dreamlightvalleywiki.com/Special:FilePath/'+encodeURIComponent(n.replace(/ /g,'_'))+'.png?width=48'; }
+/* MediaWiki guarda cada arquivo em /images/<md5[0]>/<md5[0..1]>/Nome.png; montar o endereco direto evita a pagina Special:FilePath (que bloqueia muitos pedidos seguidos) */
+function md5(str){
+  const b=new TextEncoder().encode(str), n=((b.length+8)>>6)+1, w=new Array(n*16).fill(0);
+  for(let i=0;i<b.length;i++) w[i>>2]|=b[i]<<((i%4)*8);
+  w[b.length>>2]|=0x80<<((b.length%4)*8); w[n*16-2]=b.length*8;
+  const K=[],S=[7,12,17,22,5,9,14,20,4,11,16,23,6,10,15,21];
+  for(let i=0;i<64;i++) K[i]=Math.floor(Math.abs(Math.sin(i+1))*4294967296)|0;
+  let a0=0x67452301,b0=0xefcdab89|0,c0=0x98badcfe|0,d0=0x10325476;
+  for(let j=0;j<w.length;j+=16){
+    let A=a0,B=b0,C=c0,D=d0;
+    for(let i=0;i<64;i++){
+      let F,g; const r=i>>4;
+      if(r===0){F=(B&C)|(~B&D);g=i;} else if(r===1){F=(D&B)|(~D&C);g=(5*i+1)%16;}
+      else if(r===2){F=B^C^D;g=(3*i+5)%16;} else {F=C^(B|~D);g=(7*i)%16;}
+      const t=D; D=C; C=B; const x=(A+F+K[i]+w[j+g])|0, sh=S[r*4+(i%4)];
+      B=(B+((x<<sh)|(x>>>(32-sh))))|0; A=t;
+    }
+    a0=(a0+A)|0; b0=(b0+B)|0; c0=(c0+C)|0; d0=(d0+D)|0;
+  }
+  return [a0,b0,c0,d0].map(v=>{ let h=''; for(let i=0;i<4;i++) h+=((v>>>(i*8))&255).toString(16).padStart(2,'0'); return h; }).join('');
+}
+function arquivoWiki(n){ const f=(n.charAt(0).toUpperCase()+n.slice(1)).replace(/ /g,'_')+'.png', h=md5(f), e=encodeURIComponent(f), p=h[0]+'/'+h.slice(0,2)+'/';
+  return {thumb:w=>'https://dreamlightvalleywiki.com/images/thumb/'+p+e+'/'+w+'px-'+e, orig:'https://dreamlightvalleywiki.com/images/'+p+e}; }
+function iconeWiki(n,w){ return arquivoWiki(n).thumb(w||48); }
+function imgWiki(n,w,cls){ const a=arquivoWiki(n);
+  return `<img${cls?` class="${cls}"`:''} src="${a.thumb(w)}" data-o="${a.orig}" alt="" loading="lazy" referrerpolicy="no-referrer" onerror="if(this.dataset.o){this.src=this.dataset.o;this.dataset.o=''}else{this.style.visibility='hidden'}">`; }
 function botaoItens(q){ const n=itensDe(q).length; if(!n) return ''; const ab=itensAbertos.has(q);
   return `<button class="ver-ing ver-itens" data-itens="${esc(q)}" aria-expanded="${ab}">${ab?'Hide':'Show'} items (${n})</button>${ab?tabelaItens(q):''}`; }
 function tabelaItens(q){
   if(!VAL) prepLucro();
   const linhas=itensDe(q).map(([n,k])=>{ const ch=chaveIng(n), onde=ONDE[ch]==='pantry'?"Chez Remy's pantry":(ONDE[ch]||''), v=VAL[ch];
-    return `<tr><td class="ti-foto"><img src="${iconeWiki(n)}" alt="" loading="lazy" referrerpolicy="no-referrer" onerror="this.style.visibility='hidden'"></td>
+    return `<tr><td class="ti-foto">${imgWiki(n,48)}</td>
       <td><b>${k?k+' \u00d7 ':''}<a class="ing-link" href="${wiki(n)}" target="_blank" rel="noopener">${esc(n)}</a></b></td>
       <td class="nota">${esc(onde)}</td><td class="ti-val">${v?coin(v):''}</td></tr>`; }).join('');
   return `<table class="tab-ing"><thead><tr><th></th><th>Item</th><th>Where</th><th>Sells</th></tr></thead><tbody>${linhas}</tbody></table>
