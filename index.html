@@ -65,6 +65,9 @@ h2.secao .conta{margin-left:auto;font-size:11px;color:var(--texto-fraco);
 .area .custo{position:absolute;top:7px;right:9px;font-size:11px;color:#ffe9a8;
   background:rgba(0,0,0,.35);padding:2px 8px;border-radius:20px}
 .area[data-on="0"]{filter:grayscale(.85);opacity:.5}
+.area.com-img{background:linear-gradient(180deg,rgba(14,18,50,0) 25%,rgba(14,18,50,.92)),var(--img) center/cover,var(--painel)}
+.p-foto{width:40px;height:40px;object-fit:contain;flex:none}
+.p[data-on="0"] .p-foto{filter:grayscale(1);opacity:.45}
 .area[data-on="1"]::before{content:"";position:absolute;top:8px;left:9px;width:16px;height:16px;
   background:var(--ouro);border-radius:50%;box-shadow:0 0 0 3px rgba(243,201,106,.25)}
 .tema-historias .area{border-color:var(--coral)}
@@ -1125,6 +1128,11 @@ async function gsConectar(){
   }
 }
 
+/* fast-travel pictures of each place, loaded straight from the wiki (not stored in the repo) */
+const AREA_IMG={"Plaza": "5/5b/Plaza_Fast_Travel.jpg", "Peaceful Meadow": "3/38/Peaceful_Meadow_Fast_Travel.jpg", "Dazzle Beach": "c/cd/Dazzle_Beach_Fast_Travel.jpg", "Forest of Valor": "8/82/Forest_of_Valor_Fast_Travel.jpg", "Glade of Trust": "1/1c/Glade_of_Trust_Fast_Travel.jpg", "Sunlit Plateau": "3/36/Sunlit_Plateau_Fast_Travel.jpg", "Frosted Heights": "0/0c/Frosted_Heights_Fast_Travel.jpg", "Forgotten Lands": "b/b7/Forgotten_Lands_Fast_Travel.jpg", "Frozen": "e/e9/Frozen_Realm_Fast_Travel.jpg", "Moana": "2/29/Moana_Realm_Fast_Travel.jpg", "Ratatouille": "d/d8/Ratatouille_Realm_Fast_Travel.jpg", "WALL·E": "8/82/WALL-E_Realm_Fast_Travel.jpg", "Toy Story": "4/4e/Toy_Story_Realm_Fast_Travel.jpg", "The Lion King": "2/27/The_Lion_King_Realm_Fast_Travel.jpg", "Beauty and the Beast": "e/ed/Beauty_and_the_Beast_Realm_Fast_Travel.jpg", "Monsters, Inc.": "9/92/Monsters%2C_Inc._Realm_Fast_Travel.jpg", "Mulan": "b/bf/Mulan_Realm_Fast_Travel.jpg", "Aladdin": "6/6d/Aladdin_Realm_Fast_Travel.jpg", "Alice in Wonderland": "7/78/Alice_in_Wonderland_Realm_Fast_Travel.jpg", "Inside Out": "8/8a/Inside_Out_Realm_Fast_Travel.jpg", "Lady and the Tramp": "6/6f/Lady_and_the_Tramp_Realm_Fast_Travel.jpg", "Hercules": "9/95/Hercules_Realm_Fast_Travel.jpg", "Drowsybloom Acre": "8/85/Drowsybloom_Acre_Fast_Travel.jpg", "Gloommeadow": "5/5f/Gloommeadow_Fast_Travel.jpg", "Braveheart Grove": "4/48/Braveheart_Grove_Fast_Travel.jpg", "Nectar Apiary": "5/5d/Nectar_Apiary_Fast_Travel.jpg", "The Bind": "b/b9/The_Bind_Fast_Travel.jpg", "Ancient's Landing": "9/90/The_Docks_Fast_Travel.jpg", "Glittering Dunes": "d/d5/The_Borderlands_Fast_Travel.jpg", "Wild Tangle": "7/7b/The_Grasslands_Fast_Travel.jpg", "Wishing Alps": "a/a8/Wishing_Way_Fast_Travel.jpg", "Glamour Gulch": "9/97/Runway_River_Fast_Travel.jpg", "Pixie Acres": "6/63/Pixie_Flats_Fast_Travel.jpg", "Shipwreck Shores": "4/4a/Shipwreck_Shores_Screenshot.jpg", "Candy Cove": "f/fe/Candy_Cove_Screenshot.jpg", "Kingdom of Oublié": "6/65/Kingdom_of_Oubli%C3%A9_Screenshot.jpg", "The Library of Lore": "2/2b/The_Library_of_Lore_Fast_Travel.jpg", "The Elysian Fields": "c/c4/The_Elysian_Fields_Fast_Travel.jpg", "The Wild Woods": "6/68/The_Wild_Woods_Fast_Travel.jpg", "The Fiery Plains": "8/8a/The_Fiery_Plains_Fast_Travel.jpg", "The Statue's Shadow": "d/d7/The_Statue%27s_Shadow_Fast_Travel.jpg", "Teapot Falls": "6/66/Teapot_Falls_Fast_Travel.jpg", "The Fallen Fortress": "6/62/The_Fallen_Fortress_Fast_Travel.jpg", "Mount Olympus": "a/ab/Mount_Olympus_Fast_Travel.jpg", "The Beanstalk Marshes": "2/27/The_Beanstalk_Marshes_Fast_Travel.jpg"};
+function imgArea(n){ const p=AREA_IMG[n]; return p?'https://dreamlightvalleywiki.com/images/thumb/'+p+'/240px-'+p.split('/').pop():''; }
+const NOME_WIKI={'WALL\u00b7E':'WALL-E','Fairy Godmother':'The Fairy Godmother','Daisy Duck':'Daisy','Flynn Rider':'Flynn'};
+function fotoPers(c){ return iconeWiki(NOME_WIKI[c.n]||c.n).replace('width=48','width=80'); }
 function verAreas(){
   const el=document.getElementById('v-areas');
   el.innerHTML=AREAS.map(g=>{
@@ -1134,7 +1142,8 @@ function verAreas(){
     <div class="barra"><i style="width:${pct}%"></i></div>
     <div class="grade ${g.tema}">`+g.itens.map(a=>{
       const k=g.g+'|'+a.n, on=E.areas[k]?1:0;
-      return `<button class="area" data-on="${on}" data-k="${esc(k)}">
+      const im=imgArea(a.n);
+      return `<button class="area${im?' com-img':''}" data-on="${on}" data-k="${esc(k)}"${im?` style="--img:url('${im}')"`:''}>
         ${a.c&&!on?`<span class="custo">${/^[\d,]+$/.test(a.c)?'✦ ':''}${a.c}</span>`:''}
         <span class="nome">${esc(a.n)}</span></button>`;
     }).join('')+`</div>`;
@@ -1198,6 +1207,7 @@ function verPers(){
     if(!porRegiao && r!=='Dreamlight Valley') sub = r+' \u00b7 '+sub;
     h+=`<article class="p${ab?' aberto':''}" data-on="${p.on?1:0}">
       <div class="p-topo" data-id="${c.id}">
+        <img class="p-foto" src="${fotoPers(c)}" alt="" loading="lazy" referrerpolicy="no-referrer" onerror="this.style.visibility='hidden'">
         <div class="estrela">${p.on?p.lvl:''}</div>
         <div class="p-nome"><b>${esc(c.n)}</b><small>${esc(sub)}</small></div>
         ${sino}
