@@ -204,6 +204,13 @@ select{font:inherit;font-size:12.5px;padding:6px 10px;border-radius:20px;
 .g-meta{font-size:12px;color:var(--texto-fraco);margin-top:5px;line-height:1.6}
 .g-meta em{font-style:normal;color:var(--texto)}
 .g-ing{font-size:12.5px;margin-top:5px;color:#e7e4ff}
+.ver-ing{margin-top:6px;border:1px solid rgba(143,156,232,.45);background:transparent;color:var(--peri);border-radius:14px;padding:3px 10px;font:inherit;font-size:12px;cursor:pointer}
+.tab-ing{width:100%;border-collapse:collapse;margin-top:6px;font-size:12.5px}
+.tab-ing th{text-align:left;font-weight:600;color:#aab2df;padding:4px 6px;border-bottom:1px solid rgba(143,156,232,.3)}
+.tab-ing td{padding:4px 6px;border-bottom:1px solid rgba(143,156,232,.15);vertical-align:middle}
+.tab-ing .ti-foto{width:40px}
+.tab-ing .ti-foto img{width:36px;height:36px;object-fit:contain;display:block}
+.tab-ing .ti-val{text-align:right;white-space:nowrap}
 .ing-link{color:#e7e4ff;text-decoration:underline;text-decoration-color:rgba(143,156,232,.6);text-underline-offset:2px}
 @media (prefers-reduced-motion:reduce){*{transition:none!important}}
 
@@ -1365,6 +1372,7 @@ async function pedeFotos(esp){
   redesenhaFotos(esp);
 }
 function redesenhaFotos(esp){
+  if(esp==='Ingredients' && ingAbertos.size && !document.getElementById('v-guia').classList.contains('oculto')) verGuia();
   if(compAberto===esp && !document.getElementById('v-comp').classList.contains('oculto')) verComp();
   if(!document.getElementById('v-now').classList.contains('oculto')) verNow();
 }
@@ -1415,6 +1423,22 @@ function ingComLinks(txt){
     const m=seg.match(/^(\d+\s+)?(.*?)(\s*\(.*\))?$/); const nome=(m[2]||'').trim(), pg=paginaIng(nome);
     return pg ? esc(m[1]||'')+`<a class="ing-link" href="${wiki(pg)}" target="_blank" rel="noopener">${esc(nome)}</a>`+esc(m[3]||'') : esc(seg);
   }).join(' · ');
+}
+/* tabela de ingredientes com foto (fotos vem do script da pessoa: arquivos "Ingredients - <nome>.png") */
+const ingAbertos=new Set();
+function chaveIng(n){ const k=n.toLowerCase(); return (VAL&&(VAL[k]!==undefined||ONDE[k]))?k:(ALIAS_ING[k]||k); }
+function tabelaIng(txt){
+  if(!VAL) prepLucro();
+  const fotos=FOTOS.Ingredients||{};
+  const linhas=String(txt).split(' · ').map(seg=>{
+    const m=seg.match(/^(\d+\s+)?(.*?)(\s*\(.*\))?$/); const nome=(m[2]||'').trim(), qtd=(m[1]||'').trim(), pg=paginaIng(nome);
+    const k=chaveIng(nome), onde=ONDE[k]==='pantry'?"Chez Remy's pantry":(ONDE[k]||''), val=VAL[k];
+    const f=fotos[nome];
+    return `<tr><td class="ti-foto">${f?`<img src="${f}" alt="${esc(nome)}" loading="lazy">`:''}</td>
+      <td><b>${qtd?esc(qtd)+' × ':''}${pg?`<a class="ing-link" href="${wiki(pg)}" target="_blank" rel="noopener">${esc(nome)}</a>`:esc(nome)}</b>${m[3]?`<br><span class="nota">${esc(m[3].trim())}</span>`:''}</td>
+      <td class="nota">${esc(onde)}</td><td class="ti-val">${val?coin(val):''}</td></tr>`;
+  }).join('');
+  return `<table class="tab-ing"><thead><tr><th></th><th>Ingredient</th><th>Where</th><th>Sells</th></tr></thead><tbody>${linhas}</tbody></table>`;
 }
 function verNow(){
   const el=document.getElementById('v-now'), agora=new Date(), cols=16, naTela=4;
@@ -1842,10 +1866,15 @@ function verGuia(){
   r.map(i=>`<div class="g">
     <div class="g-topo"><b>${esc(i.n)}</b><span class="tag ${i.t}">${esc(i.sub)}</span></div>
     ${i.ing?`<div class="g-ing">${i.t==='recipe'||i.t==='questrec'?ingComLinks(i.ing):esc(i.ing)}</div>`:''}
+    ${(i.t==='recipe'||i.t==='questrec')&&i.ing?`<button class="ver-ing" data-ing="${esc(i.n)}" aria-expanded="${ingAbertos.has(i.n)}">${ingAbertos.has(i.n)?'Hide':'Show'} ingredients</button>${ingAbertos.has(i.n)?tabelaIng(i.ing):''}`:''}
     <div class="g-meta">${i.meta.filter(m=>m[1]).map(m=>`${m[0]}: <em>${esc(m[1])}</em>`).join(' &nbsp;·&nbsp; ')}</div>
     ${i.lucro?`<div class="g-meta">${textoLucro(i.lucro)}${i.lucro.pode===false?' <span class="tag">needs a biome you have not opened</span>':i.lucro.pode===null?' <span class="tag">cannot check every ingredient against your map</span>':''}</div>`:''}
     ${i.link?`<div class="g-meta"><a href="${i.link}" target="_blank" rel="noopener">open on the wiki</a></div>`:''}
   </div>`).join('');
+  document.querySelectorAll('#lista-guia .ver-ing').forEach(b=>b.onclick=()=>{
+    const n=b.dataset.ing; if(ingAbertos.has(n)) ingAbertos.delete(n); else ingAbertos.add(n);
+    pedeFotos('Ingredients'); verGuia();
+  });
   ligaSoFazer();
 }
 function ligaSoFazer(){

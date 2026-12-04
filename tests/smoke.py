@@ -283,6 +283,16 @@ async def main():
         ok(lk == ["Lettuce", "Corn", "Tomato", "Bell_Pepper", "Onion"], f"Ranch Salad: each ingredient links to its wiki page (got {lk})")
         al = await pg.evaluate("()=>[ingComLinks('2 Almond · Any vegetable · Argossian Feta'), paginaIng('Shovelbird Egg')]")
         ok('Almonds"' in al[0] and al[0].count('<a ')==1 and al[1]=='Shovel Bird Eggs', f"wiki names that differ are mapped; generic and unknown ones get no link ({al})")
+        tab = await pg.evaluate("""async()=>{ const velho=window.fetch; const png='data:image/png;base64,iVBORw0KGgo=';
+          window.fetch=async u=>({json:async()=>String(u).includes('img=Ingredients')?{ok:true,imgs:{Lettuce:png,Onion:png}}:{ok:true,payload:''}});
+          gsAtivo=true; GS_URL='https://script.google.com/macros/s/x/exec'; GS_SENHA='t'; delete FOTOS.Ingredients; localStorage.removeItem('my-valley-img-Ingredients');
+          const g=()=>[...document.querySelectorAll('#lista-guia .g')].find(x=>x.querySelector('.g-topo b').textContent==='Ranch Salad');
+          g().querySelector('.ver-ing').click(); await new Promise(r=>setTimeout(r,250));
+          const t=g().querySelector('table.tab-ing'); const r={linhas:t?t.querySelectorAll('tbody tr').length:0, fotos:t?t.querySelectorAll('img').length:0,
+            onion:t?[...t.querySelectorAll('tbody tr')].find(x=>/Onion/.test(x.textContent)).querySelector('.ti-val').textContent:''};
+          g().querySelector('.ver-ing').click(); r.fechou=!g().querySelector('table.tab-ing');
+          window.fetch=velho; gsAtivo=false; GS_URL=''; GS_SENHA=null; delete FOTOS.Ingredients; localStorage.removeItem('my-valley-img-Ingredients'); return r; }""")
+        ok(tab == {"linhas": 5, "fotos": 2, "onion": "170", "fechou": True}, f"'Show ingredients' table: one row each, pictures from the script, sell value, closes again (got {tab})")
         await pg.fill("#buscaG", "")
 
         print("7. Size sanity")
