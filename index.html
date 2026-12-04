@@ -66,6 +66,8 @@ h2.secao .conta{margin-left:auto;font-size:11px;color:var(--texto-fraco);
   background:rgba(0,0,0,.35);padding:2px 8px;border-radius:20px}
 .area[data-on="0"]{filter:grayscale(.85);opacity:.5}
 .area.com-img{background:linear-gradient(180deg,rgba(14,18,50,0) 25%,rgba(14,18,50,.92)),var(--img) center/cover,var(--painel)}
+.aviso-fn{display:block;width:100%;text-align:left;margin:0 0 8px;padding:8px 12px;border-radius:12px;border:1px solid rgba(243,201,106,.5);background:rgba(243,201,106,.12);color:var(--ouro);font:inherit;font-size:12.5px;cursor:pointer}
+.rotulo-fn{font-size:12px;color:var(--texto-fraco);align-self:center;margin-right:2px}
 .p-foto{width:40px;height:40px;object-fit:contain;flex:none}
 .p[data-on="0"] .p-foto{filter:grayscale(1);opacity:.45}
 .area[data-on="1"]::before{content:"";position:absolute;top:8px;left:9px;width:16px;height:16px;
@@ -313,6 +315,7 @@ select{font:inherit;font-size:12.5px;padding:6px 10px;border-radius:20px;
       </select>
     </div>
     <div class="filtros" id="filtros"></div>
+      <div id="filtrosFn"></div>
     <div id="lista-pers"></div>
   </section>
   <section id="v-miss" class="oculto"></section>
@@ -1153,13 +1156,22 @@ function verAreas(){
   });
 }
 
-let filtro='todos', termo='', aberto=null;
+let filtro='todos', termo='', aberto=null, filtroFn='';
 const FILTROS=[['todos','All'],['doing','In progress'],['on','Unlocked'],['off','Missing'],['pend','Quests pending'],['hist','Storybook Vale']];
 
 function verFiltros(){
   document.getElementById('filtros').innerHTML=FILTROS.map(([k,r])=>
     `<button class="chip" data-f="${k}" aria-pressed="${filtro===k}">${r}</button>`).join('');
   document.querySelectorAll('#filtros .chip').forEach(b=>b.onclick=()=>{filtro=b.dataset.f;verFiltros();verPers();});
+  /* role: filtro por funcao de companion + quem ja passou do nivel 2 e esta sem funcao */
+  const tem=f=>CHARS.filter(c=>{ const p=E.pers[c.id]; return p.on&&p.fn===f; }).length;
+  const sem=CHARS.filter(c=>{ const p=E.pers[c.id]; return p.on&&p.lvl>2&&(!p.fn||p.fn==='\u2014'); });
+  const el=document.getElementById('filtrosFn'); if(!el) return;
+  el.innerHTML=(sem.length?`<button class="aviso-fn" data-fn="semfn">${sem.length} character${sem.length>1?'s':''} above level 2 with no companion role: ${sem.slice(0,6).map(c=>esc(c.n)).join(', ')}${sem.length>6?'\u2026':''} \u2014 show them</button>`:'')+
+    `<div class="filtros"><span class="rotulo-fn">Role:</span><button class="chip" data-fn="" aria-pressed="${filtroFn===''}">Any</button>`+
+    FUNCOES.slice(1).map(f=>`<button class="chip" data-fn="${esc(f)}" aria-pressed="${filtroFn===f}">${esc(f)} ${tem(f)}</button>`).join('')+
+    `<button class="chip" data-fn="semfn" aria-pressed="${filtroFn==='semfn'}">No role, level 3+ ${sem.length}</button></div>`;
+  el.querySelectorAll('[data-fn]').forEach(b=>b.onclick=()=>{ filtroFn=filtroFn===b.dataset.fn&&b.dataset.fn?'':b.dataset.fn; verFiltros(); verPers(); });
 }
 function pendentes(c){ return c.q.filter(t=>E.pers[c.id].q[t]!==1).length; }
 function fazendo(c){ return c.q.filter(t=>E.pers[c.id].q[t]===2); }
@@ -1168,7 +1180,7 @@ function todasFazendo(){
   return r;
 }
 
-function verPers(){
+function verPers(){ verFiltros();
   const alvo=document.getElementById('lista-pers');
   const t=termo.toLowerCase();
   const lista=CHARS.filter(c=>{
@@ -1179,6 +1191,8 @@ function verPers(){
     if(filtro==='doing'&&(!p.on||fazendo(c).length===0)) return false;
     if(E.ui.soLiberados && filtro!=='off' && !p.on) return false;
     if(filtro==='hist'&&!c.hist) return false;
+    if(filtroFn==='semfn'&&!(p.on&&p.lvl>2&&(!p.fn||p.fn==='\u2014'))) return false;
+    if(filtroFn&&filtroFn!=='semfn'&&!(p.on&&p.fn===filtroFn)) return false;
     if(t&&!(c.n.toLowerCase().includes(t)||c.f.toLowerCase().includes(t))) return false;
     return true;
   });
@@ -1227,7 +1241,7 @@ function verPers(){
     salvar(); verPers();
   });
   alvo.querySelectorAll('select[data-id]').forEach(s=>s.onchange=()=>{
-    E.pers[s.dataset.id].fn=s.value; salvar();
+    E.pers[s.dataset.id].fn=s.value; salvar(); verFiltros();
   });
   alvo.querySelectorAll('.cx').forEach(b=>b.onclick=e=>{
     e.stopPropagation();

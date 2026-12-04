@@ -365,6 +365,17 @@ async def main():
           document.querySelector('#v-miss .ver-itens[data-itens="The Royal Tools"]').click(); itensAbertos.clear(); verMiss(); return r; }""")
         ok(it == {"bb": "5", "n": 539, "botao": True, "linhas": 4, "img": True}, f"quests list the items they ask for, with quantity and a wiki picture ({it})")
 
+        print("19. Filter by companion role + level 3+ with no role")
+        await pg.click('[data-v="pers"]'); await pg.wait_for_timeout(200)
+        fr = await pg.evaluate("""()=>{ const salva=JSON.stringify(E.pers);
+          Object.values(E.pers).forEach(p=>{p.on=0;p.lvl=0;p.fn='\u2014';});
+          E.pers.mickey.on=1; E.pers.mickey.lvl=5; E.pers.goofy.on=1; E.pers.goofy.lvl=2; E.pers.donald.on=1; E.pers.donald.lvl=7; E.pers.donald.fn='Mining';
+          verPers(); const r={aviso:(document.querySelector('.aviso-fn')||{}).textContent||''};
+          document.querySelector('#filtrosFn [data-fn="semfn"].chip').click(); r.sem=[...document.querySelectorAll('#lista-pers .p .p-nome b')].map(b=>b.textContent).join();
+          document.querySelector('#filtrosFn [data-fn="Mining"]').click(); r.mining=[...document.querySelectorAll('#lista-pers .p .p-nome b')].map(b=>b.textContent).join();
+          filtroFn=''; E.pers=JSON.parse(salva); verPers(); return r; }""")
+        ok(fr["aviso"].startswith("1 character above level 2 with no companion role: Mickey Mouse") and fr["sem"] == "Mickey Mouse" and fr["mining"] == "Donald Duck", f"role filter and the 'level 3+ without a role' warning ({fr})")
+
         print("7. Size sanity")
         n = await pg.evaluate("()=>({guide:INDEX.length, chars:CHARS.length, recipes:INDEX.filter(i=>i.t==='recipe').length})")
         print("       ", n)
