@@ -214,6 +214,10 @@ select{font:inherit;font-size:12.5px;padding:6px 10px;border-radius:20px;
 .tab-ing .ti-foto img{width:36px;height:36px;object-fit:contain;display:block}
 .tab-ing .ti-val{text-align:right;white-space:nowrap}
 .ti-aviso{margin-top:4px;font-size:11.5px}
+#fotosTopo{margin-top:3px;max-width:260px}
+#fotosTopo .barra{height:4px;margin:2px 0}
+#fotosTopo .nota{font-size:11px;margin:0}
+#fotosTopo b{font-size:inherit;display:inline}
 .tab-ing img.ti-any{background:#e9e4ff;border-radius:50%;padding:4px;box-sizing:border-box}
 .tab-ing .ti-foto img+img{margin-top:3px}
 .g.trava{border-color:rgba(143,156,232,.22);background:rgba(20,26,66,.6)}
@@ -279,7 +283,7 @@ select{font:inherit;font-size:12.5px;padding:6px 10px;border-radius:20px;
 <header class="topo">
   <div class="marca">
     <svg class="faisca" viewBox="0 0 24 24" fill="none"><path d="M12 2l2.2 6.1L20 10l-5.8 1.9L12 18l-2.2-6.1L4 10l5.8-1.9z" fill="#f3c96a"/><circle cx="19" cy="18" r="2" fill="#f3c96a"/><circle cx="5" cy="4.5" r="1.4" fill="#f3c96a"/></svg>
-    <div><b>My Valley</b><br><span id="sync">Dreamlight Valley tracker &amp; guide</span></div>
+    <div><b>My Valley</b><br><span id="sync">Dreamlight Valley tracker &amp; guide</span><div id="fotosTopo" hidden></div></div>
   </div>
   <div class="abas" role="tablist">
     <button class="aba" role="tab" data-v="areas" aria-selected="true">Map</button>
@@ -1080,7 +1084,7 @@ async function gsIniciar(){
             'OK = use the spreadsheet and lose what is on this device.\n'+
             'Cancel = keep this device and write it over the spreadsheet.');
           if(usarPlanilha){ E=remoto; completar(); }
-          else { gsAtivo=true; verTudo(); await gsGravar(); primeiraLigacao=false;
+          else { gsAtivo=true; setTimeout(baixarTodas,1500); verTudo(); await gsGravar(); primeiraLigacao=false;
                  clearInterval(gsTimer); gsTimer=setInterval(gsConferir,20000); return; }
         }else{
           guardaResgate();
@@ -1089,7 +1093,7 @@ async function gsIniciar(){
       }
     }
     primeiraLigacao=false;
-    gsAtivo=true;
+    gsAtivo=true; setTimeout(baixarTodas,1500);
     verTudo();
     if(!d.payload) gsGravar();
     clearInterval(gsTimer); gsTimer=setInterval(gsConferir,20000);
@@ -1448,11 +1452,11 @@ function setorIng(n){ const m=/[A-Za-z]/.exec(n||''); return 'Ingredients '+(m?m
 function pedirFotosPendentes(){ const l=[...PEDIR_FOTOS]; PEDIR_FOTOS.clear(); if(l.length) setTimeout(()=>l.forEach(pedeFotos),0); }
 const FOTOS={};
 function chaveCacheFoto(esp){ return 'my-valley-img-'+esp+(esp.indexOf('Ingredients')===0?'-v2':''); }
-async function pedeFotos(esp){
+async function pedeFotos(esp,forca){
   if(!gsAtivo || !GS_URL || !GS_SENHA) return;
   if(FOTOS[esp]!==undefined){ const v=FOTOS[esp]; if(v===null || Object.keys(v).length || Date.now()-(FOTO_T[esp]||0)<120000) return; }
   FOTOS[esp]=null; delete FOTO_ERR[esp];
-  try{ const c=localStorage.getItem(chaveCacheFoto(esp)); if(c){ FOTOS[esp]=JSON.parse(c); redesenhaFotos(esp); return; } }catch(e){}
+  if(!forca) try{ const c=localStorage.getItem(chaveCacheFoto(esp)); if(c){ FOTOS[esp]=JSON.parse(c); redesenhaFotos(esp); return; } }catch(e){}
   try{
     const r=await fetch(GS_URL+'?senha='+encodeURIComponent(GS_SENHA)+'&img='+encodeURIComponent(esp),{cache:'no-store'});
     const d=await r.json();
@@ -1463,7 +1467,61 @@ async function pedeFotos(esp){
   FOTO_T[esp]=Date.now();
   redesenhaFotos(esp);
 }
+/* ---- todas as fotos: o que o app espera, quantas ja estao no aparelho, e baixar o resto em segundo plano ---- */
+function fotosEsperadas(){
+  const m={}; const add=(st,n)=>{ (m[st]=m[st]||new Set()).add(n); };
+  COMP.forEach(r=>(r[6]||[]).forEach(v=>add(r[0],v[0])));
+  INDEX.filter(i=>i.t==='recipe'&&i.ing).forEach(i=>String(i.ing).split(' \u00b7 ').forEach(seg=>{
+    const nome=limpaNomeIng(seg.replace(/^\d+\s+/,'').replace(/\s*\(.*\)$/,'').trim()); if(!nome) return;
+    const a=nome.match(/^any\s+(.+)$/i);
+    if(a){ const ic=ICONE_ANY[a[1].toLowerCase()]; if(ic) add('Ingredients A','Any '+ic); return; }
+    nome.split(/\s+or\s+/i).forEach(y=>{ if(paginaIng(y)) add(setorIng(y),y); });
+  }));
+  return m;
+}
+function daCache(st){
+  if(FOTOS[st]===undefined){ try{ const c=localStorage.getItem(chaveCacheFoto(st)); if(c) FOTOS[st]=JSON.parse(c); }catch(e){} }
+  return FOTOS[st];
+}
+function contaFotos(){
+  const m=fotosEsperadas(); let total=0, tem=0, setores=0, feitos=0;
+  Object.entries(m).forEach(([st,set])=>{ const f=daCache(st); setores++; if(f&&FOTOS[st]!==null) feitos++;
+    set.forEach(n=>{ total++; if(f&&f[n]) tem++; }); });
+  return {total,tem,setores,feitos,m};
+}
+let baixando=false;
+async function baixarTodas(){
+  if(baixando||!gsAtivo||!GS_URL||!GS_SENHA) return;
+  baixando=true; mostraFotosTopo();
+  try{
+    const {m}=contaFotos();
+    for(const st of Object.keys(m).sort()){
+      if(!gsAtivo) break;
+      const f=daCache(st);
+      if(f&&[...m[st]].every(n=>f[n])) continue;
+      if(f===null) continue;
+      if(f&&Object.keys(f).length){ delete FOTOS[st]; }
+      await pedeFotos(st,true);
+      mostraFotosTopo();
+      if(FOTO_ERR[st]) break;
+    }
+  }finally{ baixando=false; mostraFotosTopo(); }
+}
+function barraFotosHTML(){
+  const c=contaFotos(); const falta=c.total-c.tem, pct=c.total?Math.round(c.tem/c.total*100):0;
+  return {c,falta,html:`<div class="barra"><i style="width:${pct}%"></i></div>
+    <p class="nota">Pictures on this device: <b>${c.tem} of ${c.total}</b>${falta?` \u2014 ${falta} to go`:' \u2014 all here'}${baixando?' \u00b7 loading\u2026':''}</p>`};
+}
+function mostraFotosTopo(){
+  const el=document.getElementById('fotosTopo'); if(!el) return;
+  if(!gsAtivo||!GS_URL||!GS_SENHA){ el.hidden=true; return; }
+  const b=barraFotosHTML();
+  el.hidden=!baixando; el.innerHTML=b.html;
+  const p=document.getElementById('fotosProg'); if(p) p.innerHTML=b.html+(b.falta&&!baixando?`<p class="nota">${b.c.feitos===b.c.setores?'The rest are not in your Drive folder (or Drive is still syncing). ':''}<button class="botao" id="fotosDeNovo">Try again</button></p>`:'');
+  const t=document.getElementById('fotosDeNovo'); if(t) t.onclick=()=>{ Object.keys(FOTO_T).forEach(k=>FOTO_T[k]=0); Object.keys(FOTOS).forEach(k=>{ if(FOTOS[k]&&!Object.keys(FOTOS[k]).length) delete FOTOS[k]; }); baixarTodas(); };
+}
 function redesenhaFotos(esp){
+  mostraFotosTopo();
   if(esp.indexOf('Ingredients')===0 && ingAbertos.size){
     if(!document.getElementById('v-guia').classList.contains('oculto')) verGuia();
     if(!document.getElementById('v-rec').classList.contains('oculto')) verReceitas();
@@ -2133,6 +2191,11 @@ function verProg(){
       : `<div class="linha"><button class="botao cheio" id="gsBtn">Connect to my spreadsheet</button></div>
          <p class="nota">Without this, your ticks live only in this browser. Connecting stores them in your own Google spreadsheet so phone and computer stay in step. You will be asked once for your script's Web App URL and the password you set in it (see apps-script/README.md). Both stay on this device.</p>`}
   </div>`}
+  ${gsAtivo&&GS_URL&&GS_SENHA?`<div class="caixa">
+    <h2 class="secao" style="margin:0 0 4px">Pictures</h2>
+    <div id="fotosProg"></div>
+    <p class="nota" style="margin-top:6px">Companion and ingredient pictures come from your Drive folder through your script, a few at a time, in the background. Once here they stay on this device.</p>
+  </div>`:''}
   <div class="caixa">
     <h2 class="secao" style="margin:0 0 8px">Your data</h2>
     <div class="linha">
@@ -2154,6 +2217,7 @@ function verProg(){
     <p class="nota">Friendship quests come from the Dreamlight Valley Wiki. Fish and recipes from Dexerto's DDV wiki; seeds and crops from Destructoid, CharlieIntel and ScreenRant. Pulled September 2026.<br><br>
     The fish list is complete. Seeds cover the base game plus Storybook Vale. Food recipes now cover everything the community has documented, including every expansion and seasonal dish. Sell price and energy are filled in for the base-game and expansion dishes; the newer ones carry ingredients and star rating only. Base-game figures come from Nintendo Life's recipe list. Gift pools, ingredient spots, ores, gems and critters come from the Dreamlight Valley Wiki, GameSpot, Prima Games, Destructoid and TheGamer. Critter schedules cover the Valley, Storybook Vale and Wishblossom critters; geese and sweet bees are still listed by biome only. Gift pools only exist for 27 characters so far — the wiki page is still a stub. Crafting covers every refined material, every potion and training manual, the fences and paving, and the functional items. Decorative furniture blueprints — several hundred of them — are still not in here.</p>
   </div>`;
+  mostraFotosTopo();
   const rg=document.getElementById('resgatar');
   if(rg) rg.onclick=()=>{
     try{
