@@ -321,15 +321,15 @@ async def main():
           const txt=()=>{ const a=document.querySelector('#lista-rec .ti-aviso'); return a?a.textContent:''; };
           out.setor=setorIng('Wheat'); const pedidos=[];
           window.fetch=u=>{ pedidos.push(decodeURIComponent(String(u).split('img=')[1])); return new Promise(()=>{}); };
-          await abre(); await new Promise(r=>setTimeout(r,100)); out.carregando=/Loading/.test(txt()); out.pedidos=pedidos.sort();
+          await abre(); await new Promise(r=>setTimeout(r,100)); out.carregando=/Loading pictures: 0 of 5 .* 5 to go/.test(txt()); out.pedidos=pedidos.sort();
           ingAbertos.clear(); limpaFotosIng(); verReceitas();
           window.fetch=async u=>({json:async()=>({erro:'senha'})});
           await abre(); await new Promise(r=>setTimeout(r,150)); out.senha=/refused the password/.test(txt());
           ingAbertos.clear(); limpaFotosIng(); verReceitas();
           window.fetch=async u=>({json:async()=>({ok:true,imgs:String(u).includes('Ingredients%20L')?{Lettuce:'data:image/png;base64,iVBORw0KGgo='}:{}})});
-          await abre(); await new Promise(r=>setTimeout(r,150)); out.falta=txt().replace(/^.*for: /,'').replace(/\. If.*$/,'');
+          await abre(); await new Promise(r=>setTimeout(r,150)); out.falta=txt().replace(/^.*yet: /,'').replace(/\. If.*$/,''); out.conta=/^1 of 5 pictures/.test(txt());
           window.fetch=velho; gsAtivo=false; GS_URL=''; GS_SENHA=null; limpaFotosIng(); ingAbertos.clear(); verReceitas(); return out; }""")
-        ok(av == {"setor": "Ingredients W", "carregando": True, "pedidos": ["Ingredients B", "Ingredients C", "Ingredients L", "Ingredients O", "Ingredients T"], "senha": True, "falta": "Corn, Tomato, Bell Pepper, Onion"},
+        ok(av == {"setor": "Ingredients W", "carregando": True, "pedidos": ["Ingredients B", "Ingredients C", "Ingredients L", "Ingredients O", "Ingredients T"], "senha": True, "falta": "Corn, Tomato, Bell Pepper, Onion", "conta": True},
            f"pictures load by letter and the table says loading / wrong password / which are missing ({av})")
         await pg.fill("#buscaR", "")
 

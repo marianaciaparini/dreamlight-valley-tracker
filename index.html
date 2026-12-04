@@ -1589,11 +1589,16 @@ function avisoFotos(setores){
   const ss=Object.keys(setores); if(!ss.length) return '';
   const err=ss.map(x=>FOTO_ERR[x]).find(Boolean);
   if(err) return `<p class="nota ti-aviso">Pictures: ${esc(err)}.</p>`;
-  if(ss.some(x=>!FOTOS[x])) return `<p class="nota ti-aviso">Loading pictures… only the first time; after that they stay on this device.</p>`;
-  const falta=ss.flatMap(x=>setores[x].filter(n=>!FOTOS[x][n]));
+  const nomes=ss.flatMap(x=>setores[x].map(n=>[x,n]));
+  const total=nomes.length, chegou=nomes.filter(([x,n])=>FOTOS[x]&&FOTOS[x][n]).length;
+  const esperando=nomes.filter(([x])=>!FOTOS[x]).length;
+  if(esperando) return `<div class="ti-aviso ti-prog"><div class="barra"><i style="width:${Math.round(chegou/total*100)}%"></i></div>
+    <p class="nota">Loading pictures: ${chegou} of ${total} \u2014 ${esperando} to go. Only the first time; after that they stay on this device.</p></div>`;
+  const falta=nomes.filter(([x,n])=>!FOTOS[x][n]).map(([x,n])=>n);
   if(!falta.length) return '';
-  return `<p class="nota ti-aviso">No picture in your Drive folder yet for: ${esc(falta.join(', '))}. If you just added them, wait for Drive to finish syncing; the app asks again after 2 minutes.</p>`;
+  return `<p class="nota ti-aviso">${chegou} of ${total} pictures. Not in your Drive folder yet: ${esc(falta.join(', '))}. If you just added them, wait for Drive to finish syncing; the app asks again after 2 minutes.</p>`;
 }
+
 function verNow(){
   const el=document.getElementById('v-now'), agora=new Date(), cols=16, naTela=4;
   const rolagem=(el.querySelector('.tv-rola')||{}).scrollLeft||0;
