@@ -242,7 +242,7 @@ async def main():
           c[6].forEach(v=>{ const card=document.querySelector('#v-comp .cor-cx[data-comp="'+c[0]+'|'+v[0]+'"]').closest('.cor-lin');
             const a=card&&card.querySelector('a.wiki-cor'); out.push(a?decodeURIComponent(a.href.split('/').pop()):'SEM:'+c[0]+'|'+v[0]); }); });
           compAberto=null; verComp(); return out; }""")
-        ok(len(cores) == 86 and not [c for c in cores if c.startswith('SEM')] and "Emerald_Sunbird" in cores and "Skunk" in cores and "Blue_and_Red_Striped_Cobra" in cores,
+        ok(len(cores) == 101 and "Cloud_Toucan" in cores and not [c for c in cores if c.startswith('SEM')] and "Emerald_Sunbird" in cores and "Skunk" in cores and "Blue_and_Red_Striped_Cobra" in cores,
            f"every colour card links to its own wiki page ({[c for c in cores if c.startswith('SEM')][:3]})")
         consist = await pg.evaluate("""()=>{ const real=Date, erros=[];
           AREAS.filter(g=>g.g!=='Eternity Isle').forEach(g=>g.itens.forEach(x=>E.areas[g.g+'|'+x.n]=1));
