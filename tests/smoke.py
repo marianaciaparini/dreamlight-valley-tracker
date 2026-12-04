@@ -276,6 +276,15 @@ async def main():
           r.push(E.feed[k].n, !!E.comp[k]); window.Date=real; delete E.comp[k]; delete E.feed[k]; verNow(); return r; }""")
         ok(fed == [1, True, True, 0, False, False, 1, 5, True], f"fed box: once a day, undo, resets next day, 5th feeding offers tamed (got {fed})")
 
+        print("14. Recipe ingredients link to the wiki")
+        await pg.click('[data-v="guia"]'); await pg.fill("#buscaG", "ranch salad"); await pg.wait_for_timeout(250)
+        lk = await pg.evaluate("""()=>{ const g=[...document.querySelectorAll('#lista-guia .g')].find(x=>x.querySelector('.g-topo b').textContent==='Ranch Salad');
+          return [...g.querySelectorAll('.g-ing a.ing-link')].map(a=>decodeURIComponent(a.href.split('/').pop())); }""")
+        ok(lk == ["Lettuce", "Corn", "Tomato", "Bell_Pepper", "Onion"], f"Ranch Salad: each ingredient links to its wiki page (got {lk})")
+        al = await pg.evaluate("()=>[ingComLinks('2 Almond · Any vegetable · Argossian Feta'), paginaIng('Shovelbird Egg')]")
+        ok('Almonds"' in al[0] and al[0].count('<a ')==1 and al[1]=='Shovel Bird Eggs', f"wiki names that differ are mapped; generic and unknown ones get no link ({al})")
+        await pg.fill("#buscaG", "")
+
         print("7. Size sanity")
         n = await pg.evaluate("()=>({guide:INDEX.length, chars:CHARS.length, recipes:INDEX.filter(i=>i.t==='recipe').length})")
         print("       ", n)

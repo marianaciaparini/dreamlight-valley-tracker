@@ -204,6 +204,7 @@ select{font:inherit;font-size:12.5px;padding:6px 10px;border-radius:20px;
 .g-meta{font-size:12px;color:var(--texto-fraco);margin-top:5px;line-height:1.6}
 .g-meta em{font-style:normal;color:var(--texto)}
 .g-ing{font-size:12.5px;margin-top:5px;color:#e7e4ff}
+.ing-link{color:#e7e4ff;text-decoration:underline;text-decoration-color:rgba(143,156,232,.6);text-underline-offset:2px}
 @media (prefers-reduced-motion:reduce){*{transition:none!important}}
 
 /* ---------- tela larga: duas colunas ---------- */
@@ -1399,6 +1400,22 @@ function alimenta(esp,v){
     E.comp[k]=1; salvar();
   }
 }
+/* ingredientes da receita com link para a wiki. Conferido na wiki em 04/12/2026: 187 nomes batem com a pagina;
+   estes tem outro nome la'; Argossian Feta e Egg-celent Fruit nao tem pagina. */
+const WIKI_ING={'Almond':'Almonds','Olive':'Olives','Bean':'Beans','Yogurt':'Plain Yogurt','Porcini Mushroom':'Porcini Mushrooms',
+  'Cactoberry':'Cactoberries','Spiral Strawberry':'Spiral Strawberries','Bonsai Starfruit':'Bonsai Star Fruit','Brussels Sprouts':'Brussels Sprout',
+  'Sweet Chestnuts':'Sweet Chestnut','Shovelbird Egg':'Shovel Bird Eggs','Alpine Bass':'Red Alpine Bass'};
+const ING_SEM_PAGINA=new Set(['Argossian Feta','Egg-celent Fruit']);
+function paginaIng(nome){
+  if(!nome||/^any /i.test(nome)||/ or |–|:/.test(nome)||ING_SEM_PAGINA.has(nome)) return null;
+  return WIKI_ING[nome]||nome;
+}
+function ingComLinks(txt){
+  return String(txt).split(' · ').map(seg=>{
+    const m=seg.match(/^(\d+\s+)?(.*?)(\s*\(.*\))?$/); const nome=(m[2]||'').trim(), pg=paginaIng(nome);
+    return pg ? esc(m[1]||'')+`<a class="ing-link" href="${wiki(pg)}" target="_blank" rel="noopener">${esc(nome)}</a>`+esc(m[3]||'') : esc(seg);
+  }).join(' · ');
+}
 function verNow(){
   const el=document.getElementById('v-now'), agora=new Date(), cols=16, naTela=4;
   const rolagem=(el.querySelector('.tv-rola')||{}).scrollLeft||0;
@@ -1824,7 +1841,7 @@ function verGuia(){
   el.innerHTML=topo+`<p class="nota" style="margin-bottom:10px">${total} result${total>1?'s':''}${total>120?' — showing the first 120':''}</p>`+
   r.map(i=>`<div class="g">
     <div class="g-topo"><b>${esc(i.n)}</b><span class="tag ${i.t}">${esc(i.sub)}</span></div>
-    ${i.ing?`<div class="g-ing">${esc(i.ing)}</div>`:''}
+    ${i.ing?`<div class="g-ing">${i.t==='recipe'||i.t==='questrec'?ingComLinks(i.ing):esc(i.ing)}</div>`:''}
     <div class="g-meta">${i.meta.filter(m=>m[1]).map(m=>`${m[0]}: <em>${esc(m[1])}</em>`).join(' &nbsp;·&nbsp; ')}</div>
     ${i.lucro?`<div class="g-meta">${textoLucro(i.lucro)}${i.lucro.pode===false?' <span class="tag">needs a biome you have not opened</span>':i.lucro.pode===null?' <span class="tag">cannot check every ingredient against your map</span>':''}</div>`:''}
     ${i.link?`<div class="g-meta"><a href="${i.link}" target="_blank" rel="noopener">open on the wiki</a></div>`:''}
