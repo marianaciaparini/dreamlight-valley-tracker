@@ -70,6 +70,8 @@ h2.secao .conta{margin-left:auto;font-size:11px;color:var(--texto-fraco);
 .tema-historias .area{border-color:var(--coral)}
 .tema-mel .area{border-color:var(--mel)}
 .tema-reino .area{border-color:#a7b2f0}
+.tema-mar .area{border-color:#5fc4d6}
+.tema-ilha .area{border-color:#c9b8f5}
 .filtros{display:flex;gap:6px;flex-wrap:wrap;margin:10px 0 12px}
 .chip{border:1.5px solid rgba(143,156,232,.5);background:rgba(0,0,0,.2);color:var(--texto-fraco);
   font:inherit;font-size:12px;padding:6px 12px;border-radius:20px;cursor:pointer}
@@ -347,6 +349,19 @@ const AREAS = [
  ]},
  {g:'Eternity Isle', tema:'', itens:[
   {n:"Ancient's Landing",on:0},{n:'Glittering Dunes',on:0},{n:'Wild Tangle',on:0}
+ ]},
+ {g:'Wishblossom Mountains', tema:'', itens:[
+  {n:'Wishing Alps',on:0},{n:'Glamour Gulch',on:0},{n:'Pixie Acres',on:0}
+ ]},
+ {g:'Keepsake Sea', tema:'tema-mar', itens:[
+  {n:'Shipwreck Shores',on:0},{n:'Candy Cove',on:0},{n:'Kingdom of Oublié',on:0}
+ ]},
+ {g:'Floating Islands', tema:'tema-ilha', itens:[
+  {n:'Plaza Island',on:0},{n:'Meadow Island',on:0,c:'15,000'},{n:'Beach Island',on:0,c:'15,000'},
+  {n:'Forest Island',on:0,c:'15,000'},{n:'Glade Island',on:0,c:'15,000'},{n:'Sunlit Island',on:0,c:'15,000'},
+  {n:'Frosted Island',on:0,c:'15,000'},{n:'Forgotten Island',on:0,c:'15,000'},{n:'Ancient Island',on:0},
+  {n:'Glittering Island',on:0,c:'5,000 Mist'},{n:'Tangled Island',on:0,c:'5,000 Mist'},{n:'The Bind Island',on:0},
+  {n:'Mythopia Island',on:0,c:'5,000 Storybook Magic'},{n:'Everafter Island',on:0,c:'5,000 Storybook Magic'}
  ]}
 ];
 /* os guias citam as partes de cada bioma da Eternity Isle; contam como o bioma */
@@ -371,15 +386,15 @@ const CHARS = [
  {id:'kristoff',n:'Kristoff',f:'Frozen',on:0,lvl:0,q:["Leaving The Woods Behind","Frozen Memories","Village Project: A Mountain Man's Stall","A Broken Sled","Kristoff: A Romantic in the Making"]},
  {id:'anna',n:'Anna',f:'Frozen',on:0,lvl:0,q:["An Icy Invitation","Lost Loves and Missing Memories","The Enchanted Ring","Do You Wanna Build a Snowman?"]},
  {id:'elsa',n:'Elsa',f:'Frozen',on:0,lvl:0,q:["Breaking the Ice","What Home Feels Like","The Singing Ice","The Ice Cavern Mystery"]},
- {id:'olaf',n:'Olaf',f:'Frozen',on:0,lvl:0,q:["A Place for Joy","A Story to Tell","The Role of a Lifetime","A Sticky Situation","A Hoot and a Half","Olaf's Grand Exhibition","Grand Exhibition: Aquarium","Grand Exhibition: Diorama","Grand Exhibition: Habitat"]},
+ {id:'olaf',n:'Olaf',f:'Frozen',on:0,lvl:0,q:["A Place for Joy","A Story to Tell","The Role of a Lifetime","Olaf Presents...\"Dreamlight Valley\"","A Sticky Situation","A Holiday Treat for Olaf","A Hoot and a Half","Olaf's Grand Exhibition","Grand Exhibition: Aquarium","Grand Exhibition: Diorama","Grand Exhibition: Habitat"]},
  {id:'gothel',n:'Mother Gothel',f:'Tangled',on:0,lvl:0,q:["My Kingdom for a Scroll","Shine a Light","The Sunstone Fragments","Village Project: Restoring the Sunstone"]},
  {id:'mirabel',n:'Mirabel',f:'Encanto',on:0,lvl:0,q:["Healing House","A Taste of Home","Meddling Mirabel","A Festival of Friendship","A Letter for Antonio","Dreamlight Parks Fest: Critter Snaps"]},
- {id:'vanellope',n:'Vanellope',f:'Wreck-It Ralph',on:0,lvl:0,q:["Faith, Trust, and Pixel Dust","Extreme Biome Makeover","Press Start","Boss Up","Questination Unknown","Valley Visits!","Vanellope: The Next Level"]},
+ {id:'vanellope',n:'Vanellope',f:'Wreck-It Ralph',on:0,lvl:0,q:["Faith, Trust, and Pixel Dust","Extreme Biome Makeover","Press Start","Boss Up","Questination Unknown","A Holiday Treat for Vanellope","Valley Visits!","Vanellope: The Next Level"]},
  {id:'ralph',n:'Ralph',f:'Wreck-It Ralph',on:0,lvl:0,q:["Bad-Anon: Valley Chapter","Mini-game Mayhem","Green Monster, Inc.","Ralph Breaks the Valley"]},
  {id:'ursula',n:'Ursula',f:'The Little Mermaid',on:0,lvl:0,q:["Lair Sweet Lair","Magic Moments","The Ritual","A Deal with Ursula","Villager of the Month: Ursula"]},
  {id:'ariel',n:'Ariel',f:'The Little Mermaid',on:0,lvl:0,q:["The Lonely Island","The Missing Prince","Thingamabobs, Gadgets, and Gizmos","The Ancient Doorway"]},
  {id:'eric',n:'Prince Eric',f:'The Little Mermaid',on:0,lvl:0,q:["Poor Unfortunate Prince","Part of His World","Back on the Waves","The Mystical Crystal"]},
- {id:'buzz',n:'Buzz Lightyear',f:'Toy Story',on:0,lvl:0,q:["A Space Ranger Recruit","A Space Ranger Reputation","The Fragmented Past","The Definition of a Hero","Collect 'Em All: Little Green Men!","Collect 'Em All: Strangers from the Outside!","Collect 'Em All: Attic Mode","Training Games: The Space Ranger"]},
+ {id:'buzz',n:'Buzz Lightyear',f:'Toy Story',on:0,lvl:0,q:["A Space Ranger Recruit","A Space Ranger Reputation","The Fragmented Past","The Definition of a Hero","Collect 'Em All: Little Green Men!","Collect 'Em All: Strangers from the Outside!","Collect 'Em All: Attic Mode","We Are Eternally Grateful!","Training Games: The Space Ranger"]},
  {id:'woody',n:'Woody',f:'Toy Story',on:0,lvl:0,q:["Failing Better","A Bit of a Fixer Upper","Wanted: Aliens","The Illumination"]},
  {id:'hercules',n:'Hercules',f:'Hercules',on:0,lvl:0,q:["The Grecian Urn","Aquatic Musings","Medicinal Mortality","Battle of the Coaches"]},
  {id:'phil',n:'Phil',f:'Hercules',on:0,lvl:0,q:["Satyrical Theater","An Unlikely Hero","Sweet Sweet Retirement","Coach's Commission"]},
@@ -387,19 +402,19 @@ const CHARS = [
  {id:'sadness',n:'Sadness',f:'Inside Out',on:0,lvl:0,q:["Storm's A-Brewin'!","The Fortress of Saditude","The Big Worry","Create a Bear"]},
  {id:'stitch',n:'Stitch',f:'Lilo & Stitch',on:0,lvl:0,q:["Goodness Level Check","Very Sleepy Stitch","Stitch's Hobby","Making Music"]},
  {id:'nala',n:'Nala',f:'The Lion King',on:0,lvl:0,q:["Staking Your Territory","Fishy Business","The Heart of a Lioness","Here and There and Back Again","Training Games: The Lioness"]},
- {id:'scar',n:'Scar',f:'The Lion King',on:0,lvl:0,q:["Friends Aren't Food","Breaking Bones","The Circle of Life","The Making of a Monarch","Scar's Campaign: A Suspicious Stew"]},
+ {id:'scar',n:'Scar',f:'The Lion King',on:0,lvl:0,q:["Friends Aren't Food","Breaking Bones","The Circle of Life","The Making of a Monarch","A Holiday Treat for Scar","Scar's Campaign: A Suspicious Stew"]},
  {id:'simba',n:'Simba',f:'The Lion King',on:0,lvl:0,q:["Hakuna Matata","The Great Gathering","Seed of Memories","The Dreamlight Grove"]},
- {id:'timon',n:'Timon',f:'The Lion King',on:0,lvl:0,q:["Old Enemies","Curious About Critters","The Timon Talk","The Infestation Part 1","The Infestation Part 3"]},
+ {id:'timon',n:'Timon',f:'The Lion King',on:0,lvl:0,q:["Old Enemies","Curious About Critters","The Timon Talk","The Infestation Part 1","The Infestation Part 3","Drawings?"]},
  {id:'pumbaa',n:'Pumbaa',f:'The Lion King',on:0,lvl:0,q:["Something's Off","Fine Arts for Warthogs","Down to Earth","The Infestation Part 2"]},
  {id:'belle',n:'Belle',f:'Beauty and the Beast',on:0,lvl:0,q:["Book Hunt","Breaking the Code","The Best Mystery Solver in Dreamlight Valley","The Chronicles of the Ancients"]},
  {id:'beast',n:'The Beast',f:'Beauty and the Beast',on:0,lvl:0,q:["The Beast with No Bite","Be Our Friend","The Crown or the Claw","A Gift in Crimson","Belle's Enchanted Day"]},
- {id:'cogsworth',n:'Cogsworth',f:'Beauty and the Beast',on:0,lvl:0,q:["Running Like Clockwork","The Circle of Friendship","Vote for Cogsworth!","Cogsworth's Campaign: No Substitute for Hard Work"]},
+ {id:'cogsworth',n:'Cogsworth',f:'Beauty and the Beast',on:0,lvl:0,q:["Running Like Clockwork","On Her Majesty's Festive Service","The Circle of Friendship","Vote for Cogsworth!","Cogsworth's Campaign: No Substitute for Hard Work"]},
  {id:'lumiere',n:'Lumiere',f:'Beauty and the Beast',on:0,lvl:0,q:["At Your Service","Here, There, and Everywhere","Spirit Hunters","Long Lost Loves"]},
  {id:'gaston',n:'Gaston',f:'Beauty and the Beast',on:0,lvl:0,q:["Center of Attention","Gaston the... Hero?","No One Heroes Like Gaston","Dreamlight Valley's Next Top LeFou","Gaston's Challenge"]},
  {id:'mike',n:'Mike Wazowski',f:'Monsters, Inc.',on:0,lvl:0,q:["Germs Abound","Monstrously Good Taste","A Comedic Proposition","Have Your People Talk to My People","Villager of the Month: Mike"]},
  {id:'sulley',n:'Sulley',f:'Monsters, Inc.',on:0,lvl:0,q:["Monster Movie Night","Villager of the Month","The Power of Knowledge","The Scavenger Hunt"]},
  {id:'mulan',n:'Mulan',f:'Mulan',on:0,lvl:0,q:["A Daily Regime","The Shadow Play","The Art of Fun","Training Games","Wishblossom Fair: Riding Demonstration"]},
- {id:'mushu',n:'Mushu',f:'Mulan',on:0,lvl:0,q:["A Reminder in Stone","The M.U.S.H.U. Program","The Guardian Party","The Red Pouch Hunt","Cooking Sesame Balls","The Tiny Villagers Society"]},
+ {id:'mushu',n:'Mushu',f:'Mulan',on:0,lvl:0,q:["A Reminder in Stone","The M.U.S.H.U. Program","The Guardian Party","The Red Pouch Hunt","Cooking Sesame Balls","Mushu's Piñata Extravaganza","The Tiny Villagers Society"]},
  {id:'aladdin',n:'Aladdin',f:'Aladdin',on:0,lvl:0,q:["Good As Gold","Bring Your Own Carpet","All That Glitters","Advanced Marketing"]},
  {id:'jasmine',n:'Jasmine',f:'Aladdin',on:0,lvl:0,q:["The Enchanted Flower","A Sandy Competition","Hot and Cold","Wild, Wild Wishes","Jasmine's Campaign: Forest Beautification"]},
  {id:'jafar',n:'Jafar',f:'Aladdin',on:0,lvl:0,q:["The Optics of a Second Chance","The Alchemical Revolution","The Serpent's Gift","The Trial of Eternity","Making Amends"]},
@@ -429,14 +444,20 @@ const CHARS = [
  {id:'piglet',n:'Piglet',f:'Winnie the Pooh',on:0,lvl:0,q:["The Most Unexpected Friend","After the Rain","Collecting Little Wins","Piglet the Caretaker"]},
  {id:'eeyore',n:'Eeyore',f:'Winnie the Pooh',on:0,lvl:0,q:["A Gloomy Goofy Adventure","Tails and Tribulations","The Shy Villagers Society","Eeyore's Lost and Found"]},
  {id:'snowwhite',n:'Snow White',f:'Snow White',on:0,lvl:0,q:["Handle with Care","Making Peace","The Copycat","The Wishblossom Fair","Hold Your Horses: The Wishing Alps","Hold Your Horses: Glamour Gulch","Hold Your Horses: Pixie Acres"]},
- {id:'cruella',n:'Cruella',f:'101 Dalmatians',on:0,lvl:0,q:["Automotive Appeal","You're Really Wearing THAT?","Stripes Are In This Season","Headdress to Impress"]}
+ {id:'cruella',n:'Cruella',f:'101 Dalmatians',on:0,lvl:0,q:["Automotive Appeal","You're Really Wearing THAT?","Stripes Are In This Season","Headdress to Impress"]},
+ {id:'milo',n:'Milo',f:'Atlantis',on:0,lvl:0,q:["Field Research","The Ungrateful Dead","Mssng Lttrs","The Curious Curator"]},
+ {id:'jacksparrow',n:'Captain Jack Sparrow',f:'Pirates of the Caribbean',on:0,lvl:0,q:["Bring Me That Horizon","Shellfish Behavior","Not All Treasure Is Gold","Them Crooked Pirates"]},
+ {id:'megara',n:'Megara',f:'Hercules',on:0,lvl:0,q:["The Statue's Secret","Oceans of Truth","The Unbreakable Parchment","Worst! Pirates! Ever!"]},
+ {id:'hook',n:'Captain Hook',f:'Peter Pan',on:0,lvl:0,q:["Smeecoming Smee","The Calamitous Crew","The Treasure Trap","Hook's Souvenirs"]},
+ {id:'wendy',n:'Wendy',f:'Peter Pan',on:0,lvl:0,q:["Journal to Adventure","Picture Perfect","A Villainous Twist","Back to Page One"]}
 ];
 
 /* region each character belongs to, and the order you meet them in game */
 const REG={eve:'Eternity Isle',gaston:'Eternity Isle',rapunzel:'Eternity Isle',jafar:'Eternity Isle',oswald:'Eternity Isle',
  merida:'Storybook Vale',hades:'Storybook Vale',flynn:'Storybook Vale',aurora:'Storybook Vale',maleficent:'Storybook Vale',
  pooh:'Honeyglow Woods',tigger:'Honeyglow Woods',piglet:'Honeyglow Woods',eeyore:'Honeyglow Woods',
- snowwhite:'Wishblossom Mountains',cruella:'Wishblossom Mountains'};
+ snowwhite:'Wishblossom Mountains',cruella:'Wishblossom Mountains',
+ milo:'Keepsake Sea',jacksparrow:'Keepsake Sea',megara:'Keepsake Sea',hook:'Keepsake Sea',wendy:'Keepsake Sea'};
 const regiao=c=>REG[c.id]||'Dreamlight Valley';
 const ORDEM=['merlin','mickey','minnie','goofy','scrooge','donald','daisy','remy','moana','maui','walle',
  'anna','elsa','kristoff','olaf','ariel','eric','ursula','gothel','simba','nala','scar','timon','pumbaa',
@@ -445,11 +466,12 @@ const ORDEM=['merlin','mickey','minnie','goofy','scrooge','donald','daisy','remy
  'cheshire','peterpan','tinkerbell','joy','sadness','lady','tramp','pocahontas','hercules','phil',
  'eve','gaston','rapunzel','jafar','oswald',
  'merida','hades','flynn','aurora','maleficent',
- 'pooh','tigger','piglet','eeyore','snowwhite','cruella'];
+ 'pooh','tigger','piglet','eeyore','snowwhite','cruella',
+ 'milo','jacksparrow','megara','hook','wendy'];
 CHARS.sort((a,b)=>ORDEM.indexOf(a.id)-ORDEM.indexOf(b.id));
 /* Ordem da Colecao do jogo: regioes na ordem da barra lateral,
    franquias e personagens em ordem alfabetica. Excecoes observadas nos prints: */
-const ORD_REG=['Dreamlight Valley','Eternity Isle','Storybook Vale','Wishblossom Mountains','Honeyglow Woods'];
+const ORD_REG=['Dreamlight Valley','Eternity Isle','Storybook Vale','Wishblossom Mountains','Honeyglow Woods','Keepsake Sea'];
 const EXCECAO={vanellope:0, ralph:1};   // no jogo a Vanellope vem antes do Ralph
 function ordenar(l){
   const modo=(E.ui&&E.ui.ordem)||'jogo';
@@ -1092,7 +1114,7 @@ function verAreas(){
     <div class="grade ${g.tema}">`+g.itens.map(a=>{
       const k=g.g+'|'+a.n, on=E.areas[k]?1:0;
       return `<button class="area" data-on="${on}" data-k="${esc(k)}">
-        ${a.c&&!on?`<span class="custo">✦ ${a.c}</span>`:''}
+        ${a.c&&!on?`<span class="custo">${/^[\d,]+$/.test(a.c)?'✦ ':''}${a.c}</span>`:''}
         <span class="nome">${esc(a.n)}</span></button>`;
     }).join('')+`</div>`;
   }).join('');
