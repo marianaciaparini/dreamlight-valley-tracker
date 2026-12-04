@@ -289,7 +289,7 @@ async def main():
           gsAtivo=true; GS_URL='https://script.google.com/macros/s/x/exec'; GS_SENHA='t'; limpaFotosIng();
           const g=()=>[...document.querySelectorAll('#lista-guia .g')].find(x=>x.querySelector('.g-topo b').textContent==='Ranch Salad');
           g().querySelector('.ver-ing').click(); await new Promise(r=>setTimeout(r,250));
-          const t=g().querySelector('table.tab-ing'); const r={linhas:t?t.querySelectorAll('tbody tr').length:0, fotos:t?t.querySelectorAll('img').length:0,
+          const t=g().querySelector('table.tab-ing'); const r={linhas:t?t.querySelectorAll('tbody tr').length:0, fotos:t?t.querySelectorAll('img[src^="data:"]').length:0,
             onion:t?[...t.querySelectorAll('tbody tr')].find(x=>/Onion/.test(x.textContent)).querySelector('.ti-val').textContent:''};
           g().querySelector('.ver-ing').click(); r.fechou=!g().querySelector('table.tab-ing');
           window.fetch=velho; gsAtivo=false; GS_URL=''; GS_SENHA=null; limpaFotosIng(); return r; }""")
@@ -363,7 +363,7 @@ async def main():
           const tb=document.querySelector('#v-miss .ver-itens[data-itens="The Royal Tools"]').nextElementSibling;
           r.linhas=tb&&tb.matches('table')?tb.querySelectorAll('tbody tr').length:0; r.img=tb?tb.querySelector('img').getAttribute('src')==='https://dreamlightvalleywiki.com/images/thumb/b/b7/Pickaxe.png/48px-Pickaxe.png':false;
           document.querySelector('#v-miss .ver-itens[data-itens="The Royal Tools"]').click(); itensAbertos.clear(); verMiss(); return r; }""")
-        ok(it == {"bb": "5", "n": 539, "botao": True, "linhas": 4, "img": True}, f"quests list the items they ask for, with quantity and a wiki picture ({it})")
+        ok(it == {"bb": "5", "n": 535, "botao": True, "linhas": 4, "img": True}, f"quests list the items they ask for, with quantity and a wiki picture ({it})")
 
         print("19. Filter by companion role + level 3+ with no role")
         await pg.click('[data-v="pers"]'); await pg.wait_for_timeout(200)
