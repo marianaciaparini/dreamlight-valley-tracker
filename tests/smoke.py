@@ -344,6 +344,17 @@ async def main():
           E.areas=JSON.parse(salva); montarIndice(); return r; }""")
         ok(fz == {"dal": "false:Wishblossom Mountains", "hero": "true:", "or": 2, "any": True, "trufa": True}, f"recipes from a closed area say so; 'or', 'any' and chapter-note rows fill in ({fz})")
 
+        print("17. Story and realm quests")
+        await pg.click('[data-v="miss"]'); await pg.wait_for_timeout(200)
+        hq = await pg.evaluate("""()=>{ const salva=JSON.stringify(E.sq); const d=[...document.querySelectorAll('#v-miss details.hist')];
+          const r={grupos:d.length, total:STORYQ.length};
+          const b=d[0].querySelector('.cx[data-sq]'); const nome=b.dataset.sq; b.click(); r.prog=E.sq[nome];
+          document.querySelector('#v-miss .cx[data-sq="'+nome+'"]').click(); r.feito=E.sq[nome];
+          r.tiana=!!document.querySelector('#v-miss details.hist .cx[data-id="tiana"][data-q="Slow and Steady"]');
+          r.guia=INDEX.some(i=>i.t==='quest'&&i.n==='The Four Guardians');
+          E.sq=JSON.parse(salva); salvar(); verMiss(); return r; }""")
+        ok(hq == {"grupos": 8, "total": 230, "prog": 2, "feito": 1, "tiana": True, "guia": True}, f"story/realm quests: 8 areas, tick in progress then done, shared with the character's own list, searchable ({hq})")
+
         print("7. Size sanity")
         n = await pg.evaluate("()=>({guide:INDEX.length, chars:CHARS.length, recipes:INDEX.filter(i=>i.t==='recipe').length})")
         print("       ", n)
