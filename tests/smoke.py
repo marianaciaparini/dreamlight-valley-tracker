@@ -283,17 +283,55 @@ async def main():
         ok(lk == ["Lettuce", "Corn", "Tomato", "Bell_Pepper", "Onion"], f"Ranch Salad: each ingredient links to its wiki page (got {lk})")
         al = await pg.evaluate("()=>[ingComLinks('2 Almond · Any vegetable · Argossian Feta'), paginaIng('Shovelbird Egg')]")
         ok('Almonds"' in al[0] and al[0].count('<a ')==1 and al[1]=='Shovel Bird Eggs', f"wiki names that differ are mapped; generic and unknown ones get no link ({al})")
+        await pg.evaluate("()=>{ window.limpaFotosIng=()=>{ Object.keys(FOTOS).filter(k=>k.indexOf('Ingredients')===0).forEach(k=>{ delete FOTOS[k]; delete FOTO_T[k]; delete FOTO_ERR[k]; localStorage.removeItem('my-valley-img-'+k); }); }; }")
         tab = await pg.evaluate("""async()=>{ const velho=window.fetch; const png='data:image/png;base64,iVBORw0KGgo=';
           window.fetch=async u=>({json:async()=>String(u).includes('img=Ingredients')?{ok:true,imgs:{Lettuce:png,Onion:png}}:{ok:true,payload:''}});
-          gsAtivo=true; GS_URL='https://script.google.com/macros/s/x/exec'; GS_SENHA='t'; delete FOTOS.Ingredients; localStorage.removeItem('my-valley-img-Ingredients');
+          gsAtivo=true; GS_URL='https://script.google.com/macros/s/x/exec'; GS_SENHA='t'; limpaFotosIng();
           const g=()=>[...document.querySelectorAll('#lista-guia .g')].find(x=>x.querySelector('.g-topo b').textContent==='Ranch Salad');
           g().querySelector('.ver-ing').click(); await new Promise(r=>setTimeout(r,250));
           const t=g().querySelector('table.tab-ing'); const r={linhas:t?t.querySelectorAll('tbody tr').length:0, fotos:t?t.querySelectorAll('img').length:0,
             onion:t?[...t.querySelectorAll('tbody tr')].find(x=>/Onion/.test(x.textContent)).querySelector('.ti-val').textContent:''};
           g().querySelector('.ver-ing').click(); r.fechou=!g().querySelector('table.tab-ing');
-          window.fetch=velho; gsAtivo=false; GS_URL=''; GS_SENHA=null; delete FOTOS.Ingredients; localStorage.removeItem('my-valley-img-Ingredients'); return r; }""")
+          window.fetch=velho; gsAtivo=false; GS_URL=''; GS_SENHA=null; limpaFotosIng(); return r; }""")
         ok(tab == {"linhas": 5, "fotos": 2, "onion": "170", "fechou": True}, f"'Show ingredients' table: one row each, pictures from the script, sell value, closes again (got {tab})")
         await pg.fill("#buscaG", "")
+
+        print("15. Recipes tab and picture status")
+        await pg.click('[data-v="rec"]'); await pg.wait_for_timeout(200)
+        vis = await pg.evaluate("()=>['rec','guia'].map(v=>!document.getElementById('v-'+v).classList.contains('oculto'))")
+        ok(vis == [True, False], f"Recipes tab shows alone ({vis})")
+        rc = await pg.evaluate("""()=>{ const tot=()=>parseInt(document.querySelector('#lista-rec > .nota').textContent);
+          const all=tot(), cards=document.querySelectorAll('#lista-rec .g').length;
+          document.querySelector('#filtrosR [data-curso="Dessert"]').click(); document.querySelector('#filtrosR [data-est="3"]').click();
+          const tags=[...document.querySelectorAll('#lista-rec .g .g-topo .tag')].map(t=>t.textContent);
+          const ds=tags.length>0 && tags.every(t=>/^Dessert/.test(t));
+          const st=INDEX.filter(i=>i.t==='recipe'&&i.val&&i.val.stars===3&&cursoDe(i)==='Dessert').length===tot();
+          document.querySelector('#filtrosR [data-curso="all"]').click(); document.querySelector('#filtrosR [data-est="0"]').click();
+          const o=document.getElementById('recOrd'); o.value='energy'; o.onchange({target:o});
+          const en=[...document.querySelectorAll('#lista-rec .g')].slice(0,5).map(g=>parseInt((g.textContent.match(/Energy: \+([\d,]+)/)||[0,'0'])[1].replace(/,/g,'')));
+          o.value='az'; o.onchange({target:o});
+          return {all, cards, ds, st, desc: en.every((x,k)=>!k||en[k-1]>=x) && en[0]>0}; }""")
+        ok(rc["all"] > 400 and rc["cards"] == 60 and rc["ds"] and rc["st"] and rc["desc"], f"Recipes: all recipes, 60 per page, course + stars filters, energy sort ({rc})")
+        await pg.fill("#buscaR", "ranch salad"); await pg.wait_for_timeout(150)
+        bs = await pg.evaluate("()=>[...document.querySelectorAll('#lista-rec .g .g-topo b')].map(b=>b.textContent)")
+        ok("Ranch Salad" in bs, f"Recipes search finds Ranch Salad ({bs[:3]})")
+        av = await pg.evaluate("""async()=>{ const velho=window.fetch; const out={};
+          gsAtivo=true; GS_URL='https://script.google.com/macros/s/x/exec'; GS_SENHA='t'; limpaFotosIng(); ingAbertos.clear();
+          const abre=async()=>{ document.querySelector('#lista-rec .ver-ing').click(); };
+          const txt=()=>{ const a=document.querySelector('#lista-rec .ti-aviso'); return a?a.textContent:''; };
+          out.setor=setorIng('Wheat'); const pedidos=[];
+          window.fetch=u=>{ pedidos.push(decodeURIComponent(String(u).split('img=')[1])); return new Promise(()=>{}); };
+          await abre(); await new Promise(r=>setTimeout(r,100)); out.carregando=/Loading/.test(txt()); out.pedidos=pedidos.sort();
+          ingAbertos.clear(); limpaFotosIng(); verReceitas();
+          window.fetch=async u=>({json:async()=>({erro:'senha'})});
+          await abre(); await new Promise(r=>setTimeout(r,150)); out.senha=/refused the password/.test(txt());
+          ingAbertos.clear(); limpaFotosIng(); verReceitas();
+          window.fetch=async u=>({json:async()=>({ok:true,imgs:String(u).includes('Ingredients%20L')?{Lettuce:'data:image/png;base64,iVBORw0KGgo='}:{}})});
+          await abre(); await new Promise(r=>setTimeout(r,150)); out.falta=txt().replace(/^.*for: /,'').replace(/\. If.*$/,'');
+          window.fetch=velho; gsAtivo=false; GS_URL=''; GS_SENHA=null; limpaFotosIng(); ingAbertos.clear(); verReceitas(); return out; }""")
+        ok(av == {"setor": "Ingredients W", "carregando": True, "pedidos": ["Ingredients B", "Ingredients C", "Ingredients L", "Ingredients O", "Ingredients T"], "senha": True, "falta": "Corn, Tomato, Bell Pepper, Onion"},
+           f"pictures load by letter and the table says loading / wrong password / which are missing ({av})")
+        await pg.fill("#buscaR", "")
 
         print("7. Size sanity")
         n = await pg.evaluate("()=>({guide:INDEX.length, chars:CHARS.length, recipes:INDEX.filter(i=>i.t==='recipe').length})")
