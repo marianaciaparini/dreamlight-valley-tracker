@@ -1259,7 +1259,13 @@ function verPers(){ verFiltros();
   alvo.querySelectorAll('select[data-id]').forEach(s=>s.onchange=()=>{
     E.pers[s.dataset.id].fn=s.value; salvar(); verFiltros();
   });
-  alvo.querySelectorAll('.cx').forEach(b=>b.onclick=e=>{
+  alvo.querySelectorAll('.ver-itens').forEach(b=>b.onclick=e=>{ e.stopPropagation(); const q=b.dataset.itens; if(itensAbertos.has(q)) itensAbertos.delete(q); else itensAbertos.add(q); verPers(); });
+  alvo.querySelectorAll('.cx[data-sq]').forEach(b=>b.onclick=e=>{
+    e.stopPropagation(); const t=b.dataset.sq, st=E.sq[t];
+    if(!st) E.sq[t]=2; else if(st===2) E.sq[t]=1; else delete E.sq[t];
+    salvar(); verPers();
+  });
+  alvo.querySelectorAll('.cx[data-id]').forEach(b=>b.onclick=e=>{
     e.stopPropagation();
     const p=E.pers[b.dataset.id], t=b.dataset.q;
     const st=p.q[t];
@@ -1268,6 +1274,8 @@ function verPers(){ verFiltros();
   });
 }
 
+/* quests de historia/reino que este personagem da (e que nao estao na lista de amizade dele) */
+function historiaDe(c){ const nomes=[c.n, NOME_WIKI[c.n]].filter(Boolean); return STORYQ.filter(r=>nomes.includes(r[3])&&c.q.indexOf(r[2])<0); }
 function corpo(c,p){
   return `<div class="p-corpo">
     <div class="linha">
@@ -1291,10 +1299,17 @@ function corpo(c,p){
       <button class="cx ${p.q[t]===2?'fazendo':''}" role="checkbox" aria-checked="${p.q[t]===1?'true':'false'}" data-id="${c.id}" data-q="${esc(t)}">${p.q[t]===1?'✓':p.q[t]===2?'•':''}</button>
       <div style="flex:1;min-width:0">
         <label>${esc(t)}</label>
-        <div class="req">${esc(reqTexto(t,idx))}</div>
+        <div class="req">${esc(reqTexto(t,idx))}</div>${botaoItens(t)}
       </div>
       <a href="${wiki(t)}" target="_blank" rel="noopener">wiki</a>
     </div>`).join('')}
+    ${(()=>{ const L=historiaDe(c); if(!L.length) return '';
+      return `<div class="linha" style="margin:12px 0 4px"><span class="rot">Story &amp; realm quests</span></div>`+L.map(([g,sub,q,quem,pre,da])=>{ const st=E.sq[q];
+        return `<div class="missao ${st===1?'feita':st===2?'fazendo':''}">
+        <button class="cx ${st===2?'fazendo':''}" role="checkbox" aria-checked="${st===1}" data-sq="${esc(q)}">${st===1?'\u2713':st===2?'\u2022':''}</button>
+        <div style="flex:1;min-width:0"><label>${esc(q)}</label>
+          <div class="req">${esc(g==='Realms'?sub+' realm':g)}${pre?' \u00b7 needs '+esc(pre):''}${da?' \u00b7 gives '+esc(da):''}</div>${botaoItens(q)}</div>
+        <a href="${wiki(q)}" target="_blank" rel="noopener">wiki</a></div>`; }).join(''); })()}
     <p class="req" style="margin:9px 0 0">Tap a box once to mark a quest as in progress, again to mark it done, again to clear it. Friendship quests open at levels 2, 4, 7 and 10, in this order. Anything beyond the fourth is an event or village project. Some also need other villagers at a certain level \u2014 in game, the Quests tab shows the exact requirement next to a locked quest.</p>
   </div>`;
 }

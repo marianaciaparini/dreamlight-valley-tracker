@@ -377,6 +377,16 @@ async def main():
           filtroFn=''; E.pers=JSON.parse(salva); verPers(); return r; }""")
         ok(fr["aviso"].startswith("1 character above level 2 with no companion role: Mickey Mouse") and fr["sem"] == "Mickey Mouse" and fr["mining"] == "Donald Duck", f"role filter and the 'level 3+ without a role' warning ({fr})")
 
+        print("20. Story quests inside the character card")
+        await pg.click('[data-v="pers"]'); await pg.wait_for_timeout(200)
+        ph = await pg.evaluate("""()=>{ const salva=JSON.stringify(E.sq); aberto='mickey'; verPers();
+          const card=document.querySelector('#lista-pers .p.aberto'); const labels=[...card.querySelectorAll('.missao label')].map(l=>l.textContent);
+          const r={relic:labels.includes('Forgotten Relics: The Storybook'), itens:!!card.querySelector('.ver-itens')};
+          card.querySelector('.cx[data-sq="Forgotten Relics: The Storybook"]').click(); r.sq=E.sq['Forgotten Relics: The Storybook'];
+          r.olaf=historiaDe(CHARS.find(c=>c.id==='olaf')).map(x=>x[2]).includes('Forgotten Relics: The Blanket');
+          E.sq=JSON.parse(salva); aberto=null; salvar(); verPers(); return r; }""")
+        ok(ph == {"relic": True, "itens": True, "sq": 2, "olaf": True}, f"a character card lists the story quests that character gives, tickable ({ph})")
+
         print("7. Size sanity")
         n = await pg.evaluate("()=>({guide:INDEX.length, chars:CHARS.length, recipes:INDEX.filter(i=>i.t==='recipe').length})")
         print("       ", n)
