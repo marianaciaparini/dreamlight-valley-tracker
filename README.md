@@ -1,6 +1,6 @@
 # Dreamlight Valley Tracker
 
-A phone-first tracker and offline guide for **Disney Dreamlight Valley** players: tick the areas, characters, friendship quests and critters you have unlocked, and look up 1,400+ recipes, ingredients, fish, crops and shops, including which dishes actually make a profit.
+A phone-first tracker and guide for **Disney Dreamlight Valley** players: tick the areas, characters, story, realm and friendship quests and critters you have unlocked, see which critter colours are out right now, and look up 1,700+ recipes, ingredients, fish, crops, flowers and shops, including which dishes actually make a profit and which ones you can cook with the areas you have opened.
 
 > Unofficial fan tool. Not affiliated with Disney or Gameloft.
 
@@ -20,6 +20,7 @@ A phone-first tracker and offline guide for **Disney Dreamlight Valley** players
 
 - One static file, `index.html`: vanilla JavaScript and CSS, no framework, no build step, no dependencies.
 - All game data lives in plain arrays inside the file; on load they are flattened into one searchable index for the Guide tab.
+- No game art is stored in the repository: pictures of places, characters and quest items are loaded from the wiki at view time, and the optional spreadsheet backend can serve your own pictures from your Google Drive.
 - State is a small JSON object saved to `localStorage` and, if configured, to a Google Apps Script web app that stores it as text in the user's own Google Sheet, with hourly restore points.
 - Hosted on GitHub Pages. `tests/smoke.py` (Python + Playwright) runs the page in headless Chromium before every commit.
 
@@ -32,9 +33,9 @@ A phone-first tracker and offline guide for **Disney Dreamlight Valley** players
 
 ## Known limitations
 
-- Gift preferences are documented for only about 27 characters.
-- Main-story and realm quests are not tracked yet; only friendship quests and some item quests.
-- Recipes from the newest expansions have ingredients and stars but no sell price or energy.
+- Gift preferences are documented for only about 27 characters; no reliable source lists the rest.
+- Quests come from the Dreamlight Valley Wiki's quest list; time-limited event quests are deliberately left out.
+- A few recipes have no sell price or energy on the wiki yet.
 - A few locations and companion schedules are flagged in the text as unconfirmed, because sources disagree.
 - The spreadsheet password protects the data only lightly (it travels in the request); fine for a game tracker, not for anything sensitive.
 - The code still has some Portuguese identifiers from when it was a personal project.
