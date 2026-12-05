@@ -175,7 +175,8 @@ async def main():
         ok(await pg.evaluate("()=>document.getElementById('busca').value===''&&termo===''"), "X clears the Characters search")
         await pg.click('[data-v="guia"]'); await pg.click('#filtrosG .chip[data-t="energy"]'); await pg.wait_for_timeout(200)
         top = await pg.evaluate("()=>[...document.querySelectorAll('#lista-guia .g-topo b')].slice(0,2).map(x=>x.textContent)")
-        ok(top[:1] == ["Sand Stew"], f"Most energy starts with Sand Stew, 5,000 (got {top})")
+        en1 = await pg.evaluate("()=>{ const g=document.querySelector('#lista-guia .g'); return g?g.textContent.match(/Energy: \+([\d,]+)/)[1]:''; }")
+        ok(en1 == "5,625" and top[:2] == ["Fishy Pineapple Jelly", "Gourmet Grubs"], f"Most energy starts with the 5,625 dishes (got {top} {en1})")
         await pg.click('#filtrosG .chip[data-t="all"]')
 
         print("11. Companions: one card per colour")
