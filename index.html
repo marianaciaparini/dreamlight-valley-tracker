@@ -192,6 +192,7 @@ select{font:inherit;font-size:12.5px;padding:6px 10px;border-radius:20px;
   margin-bottom:7px;padding:10px 12px}
 .g-topo{display:flex;align-items:baseline;gap:8px;flex-wrap:wrap}
 .g-topo b{font-size:14.5px}
+.g-topo .cx-guia{align-self:center;flex:none}
 .tag{font-size:10px;text-transform:uppercase;letter-spacing:.6px;padding:2px 7px;
   border-radius:20px;background:rgba(0,0,0,.3);color:var(--texto-fraco)}
 .tag.fish{background:rgba(143,156,232,.28);color:#cdd4ff}
@@ -2209,10 +2210,16 @@ function verGuia(){
   el.innerHTML=topo+`<p class="nota" style="margin-bottom:10px">${total} result${total>1?'s':''}${total>120?' — showing the first 120':''}</p>`+
   r.map(cartao).join('');
   ligaVerIng('#lista-guia',verGuia);
+  document.querySelectorAll('#lista-guia .cx-guia').forEach(b=>b.onclick=e=>{ e.stopPropagation(); alternaQuest(b.dataset.gq); verGuia(); });
   ligaSoFazer();
 }
+/* quadradinho de andamento para quests vistos no Guide: mesmo estado da aba Quests e do personagem */
+function botaoQuestGuia(q){ const st=estadoHist(q);
+  return `<button class="cx cx-guia ${st===2?'fazendo':''}" role="checkbox" aria-checked="${st===1}" data-gq="${esc(q)}" aria-label="In progress, done or clear">${st===1?'\u2713':st===2?'\u2022':''}</button>`; }
+function alternaQuest(q){ const c=donoHist(q), alvo=c?E.pers[c.id].q:E.sq, st=alvo[q];
+  if(!st) alvo[q]=2; else if(st===2) alvo[q]=1; else delete alvo[q]; salvar(); }
 function cartao(i){ const trava=i.faz&&i.faz.pode===false; return `<div class="g${trava?' trava':''}">
-    <div class="g-topo"><b>${esc(i.n)}</b><span class="tag ${i.t}">${esc(i.sub)}</span>${trava?`<span class="tag nao-da">Can't make yet${i.faz.faltam.length?' — needs '+esc(i.faz.faltam.slice(0,3).join(', ')):''}</span>`:''}</div>
+    <div class="g-topo">${i.t==='quest'?botaoQuestGuia(i.n):''}<b>${esc(i.n)}</b><span class="tag ${i.t}">${esc(i.sub)}</span>${trava?`<span class="tag nao-da">Can't make yet${i.faz.faltam.length?' — needs '+esc(i.faz.faltam.slice(0,3).join(', ')):''}</span>`:''}</div>
     ${i.ing?`<div class="g-ing">${i.t==='recipe'||i.t==='questrec'?ingComLinks(i.ing):esc(i.ing)}</div>`:''}
     ${(i.t==='recipe'||i.t==='questrec')&&i.ing?`<button class="ver-ing" data-ing="${esc(i.n)}" aria-expanded="${ingAbertos.has(i.n)}">${ingAbertos.has(i.n)?'Hide':'Show'} ingredients</button>${ingAbertos.has(i.n)?tabelaIng(i.ing):''}`:''}
     <div class="g-meta">${i.meta.filter(m=>m[1]).map(m=>`${m[0]}: <em>${esc(m[1])}</em>`).join(' &nbsp;·&nbsp; ')}</div>

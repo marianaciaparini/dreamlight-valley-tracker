@@ -387,6 +387,16 @@ async def main():
           E.sq=JSON.parse(salva); aberto=null; salvar(); verPers(); return r; }""")
         ok(ph == {"relic": True, "itens": True, "sq": 2, "olaf": True}, f"a character card lists the story quests that character gives, tickable ({ph})")
 
+        print("21. Tick quests from the Guide")
+        await pg.click('[data-v="guia"]'); await pg.fill("#buscaG", "breaking bones"); await pg.wait_for_timeout(200)
+        gq = await pg.evaluate("""()=>{ const sp=JSON.stringify(E.pers.scar.q), ss=JSON.stringify(E.sq); const r={};
+          const b=()=>[...document.querySelectorAll('#lista-guia .cx-guia')].find(x=>x.dataset.gq==='Breaking Bones');
+          b().click(); r.scar1=E.pers.scar.q['Breaking Bones']; b().click(); r.scar2=E.pers.scar.q['Breaking Bones']; r.marca=b().textContent.charCodeAt(0);
+          termoG='the royal tools'; verGuia(); [...document.querySelectorAll('#lista-guia .cx-guia')].find(x=>x.dataset.gq==='The Royal Tools').click(); r.sq=E.sq['The Royal Tools'];
+          E.pers.scar.q=JSON.parse(sp); E.sq=JSON.parse(ss); salvar(); termoG=''; verGuia(); return r; }""")
+        ok(gq == {"scar1": 2, "scar2": 1, "marca": 10003, "sq": 2}, f"quests found in the Guide can be ticked in progress / done ({gq})")
+        await pg.fill("#buscaG", "")
+
         print("7. Size sanity")
         n = await pg.evaluate("()=>({guide:INDEX.length, chars:CHARS.length, recipes:INDEX.filter(i=>i.t==='recipe').length})")
         print("       ", n)
