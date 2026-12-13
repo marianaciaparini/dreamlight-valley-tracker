@@ -364,7 +364,7 @@ async def main():
           const tb=document.querySelector('#v-miss .ver-itens[data-itens="The Royal Tools"]').nextElementSibling;
           r.linhas=tb&&tb.matches('table')?tb.querySelectorAll('tbody tr').length:0; r.img=tb?tb.querySelector('img').getAttribute('src')==='https://dreamlightvalleywiki.com/images/thumb/b/b7/Pickaxe.png/48px-Pickaxe.png':false;
           document.querySelector('#v-miss .ver-itens[data-itens="The Royal Tools"]').click(); itensAbertos.clear(); verMiss(); return r; }""")
-        ok(it == {"bb": "5", "n": 535, "botao": True, "linhas": 4, "img": True}, f"quests list the items they ask for, with quantity and a wiki picture ({it})")
+        ok(it == {"bb": "5", "n": 540, "botao": True, "linhas": 4, "img": True}, f"quests list the items they ask for, with quantity and a wiki picture ({it})")
 
         print("19. Filter by companion role + level 3+ with no role")
         await pg.click('[data-v="pers"]'); await pg.wait_for_timeout(200)
@@ -396,6 +396,15 @@ async def main():
           E.pers.scar.q=JSON.parse(sp); E.sq=JSON.parse(ss); salvar(); termoG=''; verGuia(); return r; }""")
         ok(gq == {"scar1": 2, "scar2": 1, "marca": 10003, "sq": 2}, f"quests found in the Guide can be ticked in progress / done ({gq})")
         await pg.fill("#buscaG", "")
+
+        print("22. Story quests in progress show up as in progress")
+        await pg.click('[data-v="miss"]'); await pg.wait_for_timeout(200)
+        wo = await pg.evaluate("""()=>{ const ss=JSON.stringify(E.sq), on=E.pers.merlin.on; E.sq['The Dark Castle']=2; E.pers.merlin.on=1; verMiss();
+          const h=[...document.querySelectorAll('#v-miss h2.secao')].find(x=>/Working on now/.test(x.textContent));
+          const caixa=h&&h.nextElementSibling; const r={visto:!!caixa&&[...caixa.querySelectorAll('label')].some(l=>l.textContent==='The Dark Castle')};
+          r.merlin=fazendoTudo(CHARS.find(c=>c.id==='merlin'));
+          E.sq=JSON.parse(ss); E.pers.merlin.on=on; salvar(); verMiss(); return r; }""")
+        ok(wo == {"visto": True, "merlin": 1}, f"a Merlin story quest marked in progress appears under Working on now and counts on his card ({wo})")
 
         print("7. Size sanity")
         n = await pg.evaluate("()=>({guide:INDEX.length, chars:CHARS.length, recipes:INDEX.filter(i=>i.t==='recipe').length})")
