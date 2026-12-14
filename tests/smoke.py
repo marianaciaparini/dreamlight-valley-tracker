@@ -406,6 +406,22 @@ async def main():
           E.sq=JSON.parse(ss); E.pers.merlin.on=on; salvar(); verMiss(); return r; }""")
         ok(wo == {"visto": True, "merlin": 1}, f"a Merlin story quest marked in progress appears under Working on now and counts on his card ({wo})")
 
+        print("23. Wishblossom split into its 13 parts")
+        ws = await pg.evaluate("""()=>{ const sa=JSON.stringify(E.areas); const W='Wishblossom Mountains|'; const r={};
+          r.partes=AREAS.find(g=>g.g==='Wishblossom Mountains').itens.length;
+          Object.keys(E.areas).filter(k=>k.startsWith(W)).forEach(k=>delete E.areas[k]);
+          E.areas[W+'Wishing Alps']=1; E.areas[W+'Glamour Gulch']=0; completar();
+          r.migrou=[E.areas[W+'Wishblossom Ranch'], E.areas[W+'Runway River'], W+'Wishing Alps' in E.areas, W+'Glamour Gulch' in E.areas];
+          r.alps=temArea('Wishing Alps'); r.summit=temArea('Silver Summit'); r.gulch=temArea('Glamour Gulch');
+          const ve=v=>localAberto('Wishing Alps \\u2013 Wishblossom Ranch', COMP.find(c=>c[0]==='Geese')[6].find(x=>x[0]===v)[1]);
+          r.ganso=[ve('Classic'), ve('Black')];
+          verAreas(); const bt=[...document.querySelectorAll('#v-areas .area')].find(b=>b.dataset.k===W+'Silver Summit');
+          r.dica=bt.querySelector('.dica').textContent; r.img=bt.classList.contains('com-img');
+          E.areas=JSON.parse(sa); completar(); salvar(); verAreas(); return r; }""")
+        ok(ws == {"partes": 13, "migrou": [1, 0, False, False], "alps": True, "summit": False, "gulch": False,
+                  "ganso": [True, False], "dica": "Maximus level 3 (Jump)", "img": True},
+           f"Map has the 13 Wishblossom parts; an old biome tick moves to its first part; each goose colour follows its own part ({ws})")
+
         print("7. Size sanity")
         n = await pg.evaluate("()=>({guide:INDEX.length, chars:CHARS.length, recipes:INDEX.filter(i=>i.t==='recipe').length})")
         print("       ", n)
