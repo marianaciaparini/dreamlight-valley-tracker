@@ -348,8 +348,8 @@ async def main():
         print("17. Story and realm quests")
         await pg.click('[data-v="miss"]'); await pg.wait_for_timeout(200)
         hq = await pg.evaluate("""()=>{ const salva=JSON.stringify(E.sq); const d=[...document.querySelectorAll('#v-miss details.hist')];
-          const r={grupos:d.length, total:STORYQ.length};
-          const b=d[0].querySelector('.cx[data-sq]'); const nome=b.dataset.sq; b.click(); r.prog=E.sq[nome];
+          const ev=STORYQ.filter(x=>x[0]==='Events').length; const r={grupos:d.length-(ev?1:0), total:STORYQ.length-ev};
+          const b=d.find(x=>x.dataset.grupo==='Dreamlight Valley').querySelector('.cx[data-sq]'); const nome=b.dataset.sq; b.click(); r.prog=E.sq[nome];
           document.querySelector('#v-miss .cx[data-sq="'+nome+'"]').click(); r.feito=E.sq[nome];
           r.tiana=!!document.querySelector('#v-miss details.hist .cx[data-id="tiana"][data-q="Slow and Steady"]');
           r.guia=INDEX.some(i=>i.t==='quest'&&i.n==='The Four Guardians');
@@ -364,7 +364,7 @@ async def main():
           const tb=document.querySelector('#v-miss .ver-itens[data-itens="The Royal Tools"]').nextElementSibling;
           r.linhas=tb&&tb.matches('table')?tb.querySelectorAll('tbody tr').length:0; r.img=tb?tb.querySelector('img').getAttribute('src')==='https://dreamlightvalleywiki.com/images/thumb/b/b7/Pickaxe.png/48px-Pickaxe.png':false;
           document.querySelector('#v-miss .ver-itens[data-itens="The Royal Tools"]').click(); itensAbertos.clear(); verMiss(); return r; }""")
-        ok(it == {"bb": "5", "n": 540, "botao": True, "linhas": 4, "img": True}, f"quests list the items they ask for, with quantity and a wiki picture ({it})")
+        ok(it == {"bb": "5", "n": 546, "botao": True, "linhas": 4, "img": True}, f"quests list the items they ask for, with quantity and a wiki picture ({it})")
 
         print("19. Filter by companion role + level 3+ with no role")
         await pg.click('[data-v="pers"]'); await pg.wait_for_timeout(200)
@@ -421,6 +421,20 @@ async def main():
         ok(ws == {"partes": 13, "migrou": [1, 0, False, False], "alps": True, "summit": False, "gulch": False,
                   "ganso": [True, False], "dica": "Maximus level 3 (Jump)", "img": True},
            f"Map has the 13 Wishblossom parts; an old biome tick moves to its first part; each goose colour follows its own part ({ws})")
+
+        print("24. Keepsake Sea and Eternity Isle parts + event quests")
+        kp = await pg.evaluate("""()=>{ const sa=JSON.stringify(E.areas); const r={};
+          ['Keepsake Sea|','Eternity Isle|'].forEach(W=>Object.keys(E.areas).filter(k=>k.startsWith(W)).forEach(k=>delete E.areas[k]));
+          E.areas['Keepsake Sea|Shipwreck Shores']=1; E.areas["Eternity Isle|Ancient's Landing"]=1; E.areas['Eternity Isle|Wild Tangle']=1; completar();
+          r.partes=[AREAS.find(g=>g.g==='Keepsake Sea').itens.length, AREAS.find(g=>g.g==='Eternity Isle').itens.length];
+          r.migrou=[E.areas['Keepsake Sea|Barnacle Bay'], E.areas['Eternity Isle|The Docks'], E.areas['Eternity Isle|The Courtyard'], E.areas['Eternity Isle|The Grasslands'], 'Keepsake Sea|Shipwreck Shores' in E.areas];
+          const cor=(esp,v)=>{ const c=COMP.find(x=>x[0]===esp); return localAberto(c[2], c[6].find(x=>x[0]===v)[1]); };
+          r.cores=[cor('Toucans','Shade'), cor('Toucans','Jungle'), cor('Capybaras','Black and White')];
+          r.bioma=[temArea('Shipwreck Shores'), temArea('Candy Cove'), temArea('The Doubloon Depths')];
+          r.evento=historiaDe(CHARS.find(c=>c.id==='stitch')).some(x=>x[0]==='Events') || Object.keys(FIM_EVENTO).every(k=>new Date()>new Date(FIM_EVENTO[k]+'T23:59'));
+          E.areas=JSON.parse(sa); completar(); salvar(); verAreas(); return r; }""")
+        ok(kp == {"partes": [12, 12], "migrou": [1, 1, 1, 1, False], "cores": [True, False, False], "bioma": [True, False, True], "evento": True},
+           f"Keepsake Sea and Eternity Isle split into parts; old ticks move to the parts that open first; colours follow their own part; event quests on Stitch's card ({kp})")
 
         print("7. Size sanity")
         n = await pg.evaluate("()=>({guide:INDEX.length, chars:CHARS.length, recipes:INDEX.filter(i=>i.t==='recipe').length})")
