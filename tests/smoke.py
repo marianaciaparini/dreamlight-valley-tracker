@@ -364,7 +364,7 @@ async def main():
           const tb=document.querySelector('#v-miss .ver-itens[data-itens="The Royal Tools"]').nextElementSibling;
           r.linhas=tb&&tb.matches('table')?tb.querySelectorAll('tbody tr').length:0; r.img=tb?tb.querySelector('img').getAttribute('src')==='https://dreamlightvalleywiki.com/images/thumb/b/b7/Pickaxe.png/48px-Pickaxe.png':false;
           document.querySelector('#v-miss .ver-itens[data-itens="The Royal Tools"]').click(); itensAbertos.clear(); verMiss(); return r; }""")
-        ok(it == {"bb": "5", "n": 549, "botao": True, "linhas": 4, "img": True}, f"quests list the items they ask for, with quantity and a wiki picture ({it})")
+        ok(it == {"bb": "5", "n": 554, "botao": True, "linhas": 4, "img": True}, f"quests list the items they ask for, with quantity and a wiki picture ({it})")
 
         print("19. Filter by companion role + level 3+ with no role")
         await pg.click('[data-v="pers"]'); await pg.wait_for_timeout(200)
